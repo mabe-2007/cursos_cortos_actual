@@ -1,0 +1,1924 @@
+{% extends "layout.html" %}
+    {% load static %}
+    {% block title %}Crear Oferta{% endblock %}
+    {% block content %}
+    <!-- Mostrar mensajes de éxito, error, etc. -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} notification-slide">
+                {{ message|safe }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <!-- Sección de selección de tipo -->
+    <div id="seccion-seleccion" class="seccion-seleccion">
+        <h2>Selecciona el tipo de oferta</h2>
+        <div class="botones-tipo">
+            <button type="button" onclick='mostrarFormulario("regular")' class="btn-tipo regular" aria-label="Seleccionar oferta regular">
+                <div class="icono-circular">
+                    <img src="{% static 'img/regular.png' %}" alt="Icono Regular" class="icono">
+                </div>
+                <span>REGULAR</span>
+            </button>
+            <button type="button" onclick='mostrarFormulario("campesena")' class="btn-tipo campesena" aria-label="Seleccionar oferta campesena">
+                <div class="icono-circular">
+                    <img src="{% static 'img/campesena.png' %}" alt="Icono Campesena" class="icono">
+                </div>
+                <span>CAMPESENA</span>
+            </button>
+        </div>
+    </div>
+<!-- Formulario REGULAR - Ficha de Caracterización -->
+<div id="formulario-regular" class="formulario-contenido" style="display: none;">
+    <h3>Ficha de Caracterización</h3>
+    <!-- ✅ Selector Dinámico: Abierta / Cerrada -->
+    <div class="form-group selector-acceso-container">
+        <label class="selector-acceso-label">
+            🎯 ¿A quién va dirigida esta ficha?
+        </label>
+        <div class="selector-acceso-options">
+            <!-- Opción: Abierta (Coordinador) -->
+            <label class="opcion-tarjeta opcion-tarjeta-abierta" onclick="seleccionarTipoAcceso('abierta', this, 'regular')">
+                <div class="check-tipo-container">
+                    <div class="check-tipo" id="check-abierta-regular"></div>
+                </div>
+                <div>
+                    <div class="opcion-tarjeta-title">Abierta</div>
+                    <div class="opcion-tarjeta-subtitle">→ Perfil del Coordinador</div>
+                </div>
+            </label>
+            <!-- Opción: Cerrada (Funcionario) -->
+            <label class="opcion-tarjeta opcion-tarjeta-cerrada" onclick="seleccionarTipoAcceso('cerrada', this, 'regular')">
+                <div class="check-tipo-container">
+                    <div class="check-tipo" id="check-cerrada-regular"></div>
+                </div>
+                <div>
+                    <div class="opcion-tarjeta-title">Cerrada</div>
+                    <div class="opcion-tarjeta-subtitle">→ Perfil del Funcionario</div>
+                </div>
+            </label>
+        </div>
+    </div>
+        <form method="post" action="{% url 'oferta:crear_oferta' %}" id="form-regular" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                <!-- Campo oculto DENTRO del formulario -->
+                <input type="hidden" name="tipo_acceso_regular" id="tipo_acceso_regular" value="abierta" required>
+                <input type="hidden" name="tipo_oferta" value="regular">
+                <!-- Código de formación -->
+                <div class="form-group">
+                    <label for="codigo_formacion">Código de Formación:</label>
+                    <input type="text" name="codigo_formacion" id="codigo_formacion" required readonly>
+                </div>
+
+                <!-- Nombre del programa (abre modal) -->
+                <div class="form-group">
+                    <label for="nombre_programa">Nombre del Programa:</label>
+                    <input 
+                        type="text" 
+                        name="nombre_programa" 
+                        id="nombre_programa" 
+                        readonly 
+                        required 
+                        onclick='abrirModalBusqueda()'
+                        placeholder="Haz clic para buscar"
+                        class="input-busqueda-modal"
+                    >
+                </div>
+                
+                <!-- Versión -->
+                <div class="form-group">
+                    <label for="version">Versión:</label>
+                    <input type="text" name="version" id="version" readonly required>
+                </div>
+                <!-- Duración -->
+                <div class="form-group">
+                    <label for="duracion">Duración (horas):</label>
+                    <input type="number" name="duracion" id="duracion" readonly required min="1">
+                </div>
+                <!-- Fecha de inicio -->
+                <div class="form-group">
+                    <label for="fecha_inicio">Fecha de Inicio:</label>
+                    <input type="date" name="fecha_inicio" id="fecha_inicio" required>
+                </div>
+                <!-- Cupo -->
+                <div class="form-group">
+                    <label for="cupo">Cupo:</label>
+                    <input type="number" name="cupo" id="cupo" required min="1">
+                </div>
+                <!-- Modalidad -->
+                <div class="form-group">
+                    <label for="modalidad">Modalidad:</label>
+                    <select name="modalidad" id="modalidad" required>
+                        <option value="">Selecciona una modalidad</option>
+                        {% for modalidad in modalidades %}
+                            <option value="{{ modalidad.id }}">{{ modalidad.tipo_modalidad }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Departamento -->
+                <div class="form-group">
+                    <label for="departamento">Departamento:</label>
+                    <select name="departamento" id="departamento" required>
+                        <option value="">Selecciona un departamento</option>
+                        {% for depto in departamentos %}
+                            <option value="{{ depto.id }}">{{ depto.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Municipio -->
+                <div class="form-group">
+                    <label for="municipio">Municipio:</label>
+                    <select name="municipio" id="municipio" required disabled>
+                        <option value="">Selecciona un municipio</option>
+                        {% for muni in municipios %}
+                            <option value="{{ muni.id }}" data-departamento="{{ muni.departamento.id }}">{{ muni.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Dirección -->
+                <div class="form-group">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" name="direccion" id="direccion" required>
+                </div>
+                <!-- ✅ Nombre del responsable (CORREGIDO) -->
+                <div class="form-group">
+                    <label for="nombre_responsable">Nombre del Responsable:</label>
+                    <input 
+                        type="text" 
+                        name="nombre_responsable" 
+                        id="nombre_responsable" 
+                        value="{% if usuario.first_name or usuario.last_name %}{{ usuario.first_name }} {{ usuario.last_name }}{% else %}{{ usuario.username }}{% endif %}" 
+                        readonly 
+                        required>
+                </div>
+                <!-- ✅ Correo del responsable (SIN CAMBIOS) -->
+                <div class="form-group">
+                    <label for="correo_responsable">Correo del Responsable:</label>
+                    <input 
+                        type="email" 
+                        name="correo_responsable" 
+                        id="correo_responsable" 
+                        value="{{ usuario.email }}" 
+                        readonly 
+                        required>
+                </div>
+                <!-- ✅ Tipo de documento del responsable (CORREGIDO) -->
+            <div class="form-group">
+                    <label for="tipo_identificacion">Tipo de Documento del Responsable:</label>
+                    {% if usuario.tipo_identificacion %}
+                        <!-- Mostrar como campo de solo lectura (visual) -->
+                        <input 
+                            type="text" 
+                            class="form-control input-readonly-visual" 
+                            value="{{ usuario.tipo_identificacion.nombre }}" 
+                            readonly>
+                        <!-- Campo oculto que mantiene la funcionalidad del formulario -->
+                        <input 
+                            type="hidden" 
+                            name="tipo_identificacion" 
+                            value="{{ usuario.tipo_identificacion.id }}">
+                    {% else %}
+                        <div class="alerta-perfil-incompleto">
+                            ⚠️ Tipo de identificación no asignado en tu perfil.
+                        </div>
+                        <input 
+                            type="hidden" 
+                            name="tipo_identificacion" 
+                            value="">
+                    {% endif %}
+                </div>
+                <!-- ✅ Número de documento del responsable (SIN CAMBIOS) -->
+                <div class="form-group">
+                    <label for="numero_documento">Número de Documento del Responsable:</label>
+                    <input 
+                        type="text" 
+                        name="numero_documento" 
+                        id="numero_documento" 
+                        value="{{ usuario.numero_identificacion }}" 
+                        readonly 
+                        required>
+                </div>
+                <!-- Empresa solicitante - SOLO para Cerrada -->
+                <div class="form-group empresa-campos" id="empresa_campos_regular">
+                    <label for="empresa_solicitante">Empresa Solicitante:</label>
+                    <input type="text" name="empresa_solicitante" id="empresa_solicitante_regular" required>
+                </div>
+
+                <!-- Carta de la Empresa - SOLO para Cerrada -->
+                <div class="form-group empresa-campos" id="carta_empresa_campos_regular">
+                    <label for="carta_empresa_regular">Carta de la Empresa (PDF):</label>
+                    <input 
+                        type="file" 
+                        name="carta_empresa" 
+                        id="carta_empresa_regular"  
+                        required accept=".pdf">
+                    <small class="formato-archivo">Formato permitido: PDF únicamente (máx. 10MB)</small>
+                </div>
+                <!-- Subsector económico -->
+                <div class="form-group">
+                    <label for="subsector_economico">Subsector Económico:</label>
+                    <input type="text" name="subsector_economico" id="subsector_economico" required>
+                </div>
+                <!-- Programas Especiales -->
+                <div class="form-group">
+                    <label for="programas_especiales">Programas Especiales:</label>
+                    <select name="programas_especiales" id="programas_especiales" required>
+                        <option value="">Selecciona un programa especial</option>
+                        {% for programa in programas_especiales %}
+                            <option value="{{ programa.id }}">{{ programa.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Convenio -->
+                <div class="form-group">
+                    <label for="convenio">Convenio:</label>
+                    <input type="text" name="convenio" id="convenio" >
+                </div>
+                <!-- Ambiente -->
+                <div class="form-group">
+                    <label for="ambiente">Ambiente:</label>
+                    <input type="text" name="ambiente" id="ambiente" required>
+                </div>
+                <!-- Horario de formación -->
+                <div class="form-group">
+                    <label for="horario_formacion">Horario de Formación:</label>
+                    <input type="text" name="horario_formacion" id="horario_formacion" placeholder="Ej: 8:00 AM - 12:00 PM" required>
+                </div>
+                 <!-- Días de programación - AHORA CON CHECKBOXES QUE SE ENVÍAN -->
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Días de Programación:</label>
+                    <div class="dias-checkbox-container" style="
+                        display: flex;
+                        gap: 10px;
+                        padding: 10px;
+                        border: 1px solid #ddd;
+                        border-radius: 6px;
+                        background-color: #f9f9f9;
+                        align-items: center;
+                        flex-wrap: nowrap;
+                        overflow: hidden;
+                    ">
+                        {% for dia in dias_semana %}
+                            <label style="
+                                display: flex;
+                                align-items: center;
+                                font-size: 0.85em;
+                                font-weight: 500;
+                                white-space: nowrap;
+                                cursor: pointer;
+                            ">
+                                <input 
+                                    type="checkbox" 
+                                    name="dias_programacion" 
+                                    value="{{ dia }}"
+                                    data-dia="{{ dia|lower }}"
+                                    style="
+                                        width: 16px;
+                                        height: 16px;
+                                        border: 2px solid #007bff;
+                                        border-radius: 3px;
+                                        margin-right: 6px;
+                                        cursor: pointer;
+                                        appearance: none;
+                                        background: white;
+                                    "
+                                    onchange='toggleDia(this, "{{ dia }}")'
+                                >
+                                {{ dia|title }}
+                                
+                            </label>
+                        {% endfor %}
+                        
+                    </div>
+                </div>
+
+                <!-- Fecha Mes 1 -->
+                <div class="form-group">
+                    <label for="fecha_mes1">Fecha Mes 1:</label>
+                    <input type="date" name="fecha_mes1" id="fecha_mes1" required>
+                    <small id="dias-mes-1" class="mensaje-dias-programados">No hay sesiones aún</small>
+                </div>
+                <!-- Fecha Mes 2 -->
+                <div class="form-group">
+                    <label for="fecha_mes2">Fecha Mes 2:</label>
+                    <input type="date" name="fecha_mes2" id="fecha_mes2">
+                    <small id="dias-mes-2" class="mensaje-dias-programados">No hay segundo mes aún</small>
+                </div>
+                <!-- Fecha de Finalización -->
+                <div class="form-group">
+                    <label for="fecha_fin">Fecha de Finalización:</label>
+                    <input type="date" name="fecha_fin" id="fecha_fin" required>
+                </div>
+                <!-- Código de solicitud - CAMBIAR a hidden -->
+                <input type="hidden" name="codigo_solicitud" id="codigo_solicitud" value="">
+                <!-- Código de ficha - CAMBIAR a hidden -->
+                <input type="hidden" name="codigo_ficha" id="codigo_ficha" value="">
+                <!-- Firma del instructor -->
+                <div class="form-group">
+                    <label for="firma_digital">Firma Digital del Instructor:</label>
+                    <input 
+                        type="file" 
+                        name="firma_digital" 
+                        id="firma_digital" 
+                        accept=".png,.jpg,.jpeg,.pdf" 
+                        required>
+                    <small class="formato-archivo">Formatos permitidos: PNG, JPG, JPEG, PDF (máx. 5MB)</small>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" onclick='volverSeleccion()' class="btn-volver">← Volver</button>
+                <button type="submit" class="btn-submit">Guardar Ficha de Caracterización</button>
+            </div>
+            <!-- Campos ocultos para enviar datos del modal -->
+            <input type="hidden" name="dias_seleccionados" id="dias_seleccionados" value="">
+            <input type="hidden" name="horario_formacion_input" id="horario_formacion_input" value="">
+            <!-- Tipo de Acceso: Abierta/Cerrada -->
+        </form>
+    </div>
+    <!-- Formulario CAMPESENA -->
+    <div id="formulario-campesena" class="formulario-contenido" style="display: none;">
+        <h3>Crear Oferta Campesena</h3>
+        <!-- ✅ Selector Dinámico: Abierta / Cerrada -->
+        <div class="form-group selector-acceso-container">
+            <label class="selector-acceso-label">
+                🎯 ¿A quién va dirigida esta ficha?
+            </label>
+            <div class="selector-acceso-options">
+                <!-- Opción: Abierta (Coordinador) -->
+                <label class="opcion-tarjeta opcion-tarjeta-abierta" onclick="seleccionarTipoAcceso('abierta', this, 'campesena')">
+                    <div class="check-tipo-container">
+                        <div class="check-tipo" id="check-abierta-campesena"></div>
+                    </div>
+                    <div>
+                        <div class="opcion-tarjeta-title">Abierta</div>
+                        <div class="opcion-tarjeta-subtitle">→ Perfil del Coordinador</div>
+                    </div>
+                </label>
+                <!-- Opción: Cerrada (Funcionario) -->
+                <label class="opcion-tarjeta opcion-tarjeta-cerrada" onclick="seleccionarTipoAcceso('cerrada', this, 'campesena')">
+                    <div class="check-tipo-container">
+                        <div class="check-tipo" id="check-cerrada-campesena"></div>
+                    </div>
+                    <div>
+                        <div class="opcion-tarjeta-title">Cerrada</div>
+                        <div class="opcion-tarjeta-subtitle">→ Perfil del Funcionario</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- ✅ CAMBIO CAMPESINA: Se cambia el 'id' del formulario y el 'action' para apuntar a una URL específica (puedes usar la misma URL si tu vista lo maneja, o crear una nueva como 'oferta:crear_oferta_campesena') -->
+        <form method="post" action="{% url 'oferta:crear_oferta' %}" id="form-campesena" enctype="multipart/form-data">
+            {% csrf_token %}
+           <!-- Campo oculto DENTRO del formulario -->
+            <input type="hidden" name="tipo_acceso_campesena" id="tipo_acceso_campesena" value="abierta" required>
+            <input type="hidden" name="tipo_oferta" value="campesena">
+            <div class="form-grid">
+                <!-- Código de formación -->
+                <div class="form-group">
+                    <label for="codigo_formacion_campesena">Código de Formación:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="text" name="codigo_formacion" id="codigo_formacion_campesena" required readonly>
+                </div>
+                <!-- Nombre del programa (abre modal) -->
+                <div class="form-group">
+                    <label for="nombre_programa_campesena">Nombre del Programa:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input
+                        type="text"
+                        name="nombre_programa"
+                        id="nombre_programa_campesena"
+                        readonly
+                        required
+                        onclick='abrirModalBusqueda()'
+                        placeholder="Haz clic para buscar"
+                        class="input-busqueda-modal"
+                    >
+                </div>
+                <!-- Versión -->
+                <div class="form-group">
+                    <label for="version_campesena">Versión:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="text" name="version" id="version_campesena" readonly required>
+                </div>
+                <!-- Duración -->
+                <div class="form-group">
+                    <label for="duracion_campesena">Duración (horas):</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="number" name="duracion" id="duracion_campesena" readonly required min="1">
+                </div>
+                <!-- Fecha de inicio -->
+                <div class="form-group">
+                    <label for="fecha_inicio_campesena">Fecha de Inicio:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="date" name="fecha_inicio" id="fecha_inicio_campesena" required>
+                </div>
+                <!-- Cupo -->
+                <div class="form-group">
+                    <label for="cupo_campesena">Cupo:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="number" name="cupo" id="cupo_campesena" required min="1">
+                </div>
+                <!-- Modalidad -->
+                <div class="form-group">
+                    <label for="modalidad_campesena">Modalidad:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <select name="modalidad" id="modalidad_campesena" required>
+                        <option value="">Selecciona una modalidad</option>
+                        {% for modalidad in modalidades %}
+                            <option value="{{ modalidad.id }}">{{ modalidad.tipo_modalidad }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Departamento -->
+                <div class="form-group">
+                    <label for="departamento_campesena">Departamento:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <select name="departamento" id="departamento_campesena" required>
+                        <option value="">Selecciona un departamento</option>
+                        {% for depto in departamentos %}
+                            <option value="{{ depto.id }}">{{ depto.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Municipio -->
+                <div class="form-group">
+                    <label for="municipio_campesena">Municipio:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <select name="municipio" id="municipio_campesena" required disabled>
+                        <option value="">Selecciona un municipio</option>
+                        {% for muni in municipios %}
+                            <option value="{{ muni.id }}" data-departamento="{{ muni.departamento.id }}">{{ muni.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Dirección -->
+                <div class="form-group">
+                    <label for="direccion_campesena">Dirección:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input type="text" name="direccion" id="direccion_campesena" required>
+                </div>
+                <!-- ✅ Nombre del responsable (CORREGIDO) -->
+                <div class="form-group">
+                    <label for="nombre_responsable_campesena">Nombre del Responsable:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input
+                        type="text"
+                        name="nombre_responsable"
+                        id="nombre_responsable_campesena"
+                        value="{% if usuario.first_name or usuario.last_name %}{{ usuario.first_name }} {{ usuario.last_name }}{% else %}{{ usuario.username }}{% endif %}"
+                        readonly
+                        required>
+                </div>
+                <!-- ✅ Correo del responsable (SIN CAMBIOS) -->
+                <div class="form-group">
+                    <label for="correo_responsable_campesena">Correo del Responsable:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input
+                        type="email"
+                        name="correo_responsable"
+                        id="correo_responsable_campesena"
+                        value="{{ usuario.email }}"
+                        readonly
+                        required>
+                </div>
+                <!-- ✅ Tipo de documento del responsable (CORREGIDO) -->
+                <div class="form-group">
+                    <label for="tipo_identificacion_campesena">Tipo de Documento del Responsable:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    {% if usuario.tipo_identificacion %}
+                        <!-- Mostrar como campo de solo lectura (visual) -->
+                        <input
+                            type="text"
+                            class="form-control input-readonly-visual"
+                            value="{{ usuario.tipo_identificacion.nombre }}"
+                            readonly>
+                        <!-- Campo oculto que mantiene la funcionalidad del formulario -->
+                        <input
+                            type="hidden"
+                            name="tipo_identificacion"
+                            value="{{ usuario.tipo_identificacion.id }}">
+                    {% else %}
+                        <div class="alerta-perfil-incompleto">
+                            ⚠️ Tipo de identificación no asignado en tu perfil.
+                        </div>
+                        <input
+                            type="hidden"
+                            name="tipo_identificacion"
+                            value="">
+                    {% endif %}
+                </div>
+                <!-- ✅ Número de documento del responsable (SIN CAMBIOS) -->
+                <div class="form-group">
+                    <label for="numero_documento_campesena">Número de Documento del Responsable:</label> <!-- ✅ CAMBIO CAMPESINA: IDs únicos -->
+                    <input
+                        type="text"
+                        name="numero_documento"
+                        id="numero_documento_campesena"
+                        value="{{ usuario.numero_identificacion }}"
+                        readonly
+                        required>
+                </div>
+                <!-- Empresa solicitante -->
+              <!-- En el formulario CAMPESENA, después del número de documento -->
+                <!-- Empresa solicitante - SOLO para Cerrada -->
+                <div class="form-group empresa-campos" id="empresa_campos_campesena">
+                    <label for="empresa_solicitante_campesena">Empresa Solicitante:</label>
+                    <input type="text" name="empresa_solicitante" id="empresa_solicitante_campesena" required>
+                </div>
+
+                <!-- Carta de la Empresa - SOLO para Cerrada -->
+                <div class="form-group empresa-campos" id="carta_empresa_campos_campesena">
+                    <label for="carta_empresa_campesena">Carta de la Empresa (PDF):</label>
+                    <input 
+                        type="file" 
+                        name="carta_empresa" 
+                        id="carta_empresa_campesena"  
+                        required accept=".pdf">
+                    <small class="formato-archivo">Formato permitido: PDF únicamente (máx. 10MB)</small>
+                </div>
+                <!-- Subsector económico -->
+                <div class="form-group">
+                    <label for="subsector_economico_campesena">Subsector Económico:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="text" name="subsector_economico" id="subsector_economico_campesena" required>
+                </div>
+                <!-- Programas Especiales -->
+                <div class="form-group">
+                    <label for="programas_especiales_campesena">Programas Especiales:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <select name="programas_especiales" id="programas_especiales_campesena" required>
+                        <option value="">Selecciona un programa especial</option>
+                        {% for programa in programas_especiales %}
+                            <option value="{{ programa.id }}">{{ programa.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Convenio -->
+                <div class="form-group">
+                    <label for="convenio_campesena">Convenio:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="text" name="convenio" id="convenio_campesena" >
+                </div>
+                <!-- Ambiente -->
+                <div class="form-group">
+                    <label for="ambiente_campesena">Ambiente:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="text" name="ambiente" id="ambiente_campesena" required>
+                </div>
+                <!-- Horario de formación -->
+                <div class="form-group">
+                    <label for="horario_formacion_campesena">Horario de Formación:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="text" name="horario_formacion" id="horario_formacion_campesena" placeholder="Ej: 8:00 AM - 12:00 PM" required>
+                </div>
+               <!-- Días de programación - AHORA CON CHECKBOXES QUE SE ENVÍAN -->
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Días de Programación:</label>
+                    <div class="dias-checkbox-container" style="
+                        display: flex;
+                        gap: 10px;
+                        padding: 10px;
+                        border: 1px solid #ddd;
+                        border-radius: 6px;
+                        background-color: #f9f9f9;
+                        align-items: center;
+                        flex-wrap: nowrap;
+                        overflow: hidden;
+                    ">
+                        {% for dia in dias_semana %}
+                            <label style="
+                                display: flex;
+                                align-items: center;
+                                font-size: 0.85em;
+                                font-weight: 500;
+                                white-space: nowrap;
+                                cursor: pointer;
+                            ">
+                                <input 
+                                    type="checkbox" 
+                                    name="dias_programacion" 
+                                    value="{{ dia }}"
+                                    data-dia="{{ dia|lower }}"
+                                    data-form="campesena" 
+                                    style="
+                                        width: 16px;
+                                        height: 16px;
+                                        border: 2px solid #007bff;
+                                        border-radius: 3px;
+                                        margin-right: 6px;
+                                        cursor: pointer;
+                                        appearance: none;
+                                        background: white;
+                                    "
+                                    onchange='toggleDiaCampesena(this, "{{ dia }}")'    
+                                >
+                                {{ dia|title }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Fecha Mes 1 -->
+                <div class="form-group">
+                    <label for="fecha_mes1_campesena">Fecha Mes 1:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="date" name="fecha_mes1" id="fecha_mes1_campesena" required>
+                    <small id="dias-mes-1-campesena" class="mensaje-dias-programados">No hay sesiones aún</small> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                </div>
+                <!-- Fecha Mes 2 -->
+                <div class="form-group">
+                    <label for="fecha_mes2_campesena">Fecha Mes 2:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="date" name="fecha_mes2" id="fecha_mes2_campesena">
+                    <small id="dias-mes-2-campesena" class="mensaje-dias-programados">No hay segundo mes aún</small> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                </div>
+                <!-- Fecha de Finalización -->
+                <div class="form-group">
+                    <label for="fecha_fin_campesena">Fecha de Finalización:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input type="date" name="fecha_fin" id="fecha_fin_campesena" required>
+                </div>
+                <!-- Código de solicitud - CAMBIAR a hidden -->
+                <input type="hidden" name="codigo_solicitud" id="codigo_solicitud_campesena" value="">
+                <!-- Código de ficha - CAMBIAR a hidden -->
+                <input type="hidden" name="codigo_ficha" id="codigo_ficha_campesena" value="">
+                <!-- Firma del instructor -->
+                <div class="form-group">
+                    <label for="firma_digital_campesena">Firma Digital del Instructor:</label> <!-- ✅ CAMBIO CAMPESENA: IDs únicos -->
+                    <input
+                        type="file"
+                        name="firma_digital"
+                        id="firma_digital_campesena"
+                        accept=".png,.jpg,.jpeg,.pdf"
+                        required>
+                    <small class="formato-archivo">Formatos permitidos: PNG, JPG, JPEG, PDF (máx. 5MB)</small>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" onclick='volverSeleccion()' class="btn-volver">← Volver</button>
+                <button type="submit" class="btn-submit">Guardar Ficha de Caracterización Campesena</button>
+            </div>
+            <!-- Campos ocultos para enviar datos del modal -->
+            <!-- ✅ CAMBIO CAMPESENA: IDs únicos para campos ocultos -->
+            <input type="hidden" name="dias_seleccionados" id="dias_seleccionados_campesena" value="">
+            <input type="hidden" name="horario_formacion_input" id="horario_formacion_input_campesena" value="">
+        </form>
+    </div><!-- Modal de Búsqueda de Programas -->
+<div id="modal-busqueda" class="modal" style="display: none;">
+    <div class="modal-contenido modal-busqueda-contenido">
+        <h3>Buscar Programa de Formación</h3>
+        
+        <!-- Paso 1: Selección de Área -->
+        <div id="paso-seleccion-area" class="paso-modal">
+            <div class="paso-header">
+                <span class="paso-numero">1</span>
+                <h4>Selecciona un Área</h4>
+            </div>
+            
+            <!-- Select de Áreas -->
+            <div class="form-group">
+                <label for="select-area-principal" class="label-select-area">Elige un área:</label>
+                <select id="select-area-principal" class="select-area-principal" onchange="seleccionarAreaDesdeSelect()">
+                    <option value="">-- Selecciona un área --</option>
+                    {% for area in areas %}
+                        <option value="{{ area.id }}">{{ area.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Información del área seleccionada -->
+            <div id="info-area-seleccionada" class="info-area-seleccionada" style="display: none;">
+                <div class="area-seleccionada-card">
+                    <div class="area-seleccionada-header">
+                        <span class="area-icono">📁</span>
+                        <div>
+                            <h5 id="nombre-area-seleccionada"></h5>
+                            <p id="cantidad-programas-area"></p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-continuar" onclick="continuarAProgramas()">
+                        Ver Programas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botón de búsqueda general alternativa -->
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                <p style="text-align: center; color: #666; margin-bottom: 10px;">
+                    ¿No encuentras el área? 
+                </p>
+                <button type="button" onclick="mostrarBusquedaGeneral()" class="btn-busqueda-general">
+                    🔍 Buscar en todos los programas
+                </button>
+            </div>
+            
+            <div class="modal-busqueda-botones">
+                <button type="button" class="btn-cerrar-modal" onclick='cerrarModalBusqueda()'>Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Paso 2: Tabla de Programas del Área Seleccionada -->
+        <div id="paso-lista-programas" class="paso-modal" style="display: none;">
+            <div class="paso-header">
+                <button type="button" class="btn-volver-paso" onclick="volverAPasoArea()">←</button>
+                <span class="paso-numero">2</span>
+                <h4 id="titulo-area-seleccionada">Programas del Área</h4>
+            </div>
+
+            <!-- Búsqueda rápida dentro del área -->
+            <input 
+                type="text" 
+                id="busqueda-programa-area" 
+                placeholder="Filtrar programas por código o nombre..." 
+                onkeyup='filtrarTablaProgramasArea()'
+                class="input-filtro-modal"
+            >
+
+            <!-- Tabla de programas del área seleccionada -->
+            <div id="tabla-programas-area-container">
+                <table id="tabla-programas-area" class="tabla-modal" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre del Programa</th>
+                            <th>Versión</th>
+                            <th>Duración (horas)</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-programas-area">
+                        <!-- Los programas se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+                <div id="mensaje-sin-programas-area" class="mensaje-vacio" style="display: none;">
+                    <p>No hay programas disponibles para esta área</p>
+                    <button type="button" onclick="mostrarBusquedaGeneral()" class="btn-busqueda-general" style="margin-top: 10px;">
+                        🔍 Buscar en todos los programas
+                    </button>
+                </div>
+                <div id="cargando-programas" class="estado-carga" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Cargando programas...</p>
+                </div>
+            </div>
+
+            <div class="modal-busqueda-botones">
+                <button type="button" class="btn-volver-paso" onclick="volverAPasoArea()">← Volver a Áreas</button>
+                <button type="button" class="btn-cerrar-modal" onclick='cerrarModalBusqueda()'>Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Paso 3: Búsqueda General (alternativa) -->
+        <div id="paso-busqueda-general" class="paso-modal" style="display: none;">
+            <div class="paso-header">
+                <button type="button" class="btn-volver-paso" onclick="volverAPasoArea()">←</button>
+                <span class="paso-numero">2</span>
+                <h4>Búsqueda General</h4>
+            </div>
+
+            <input 
+                type="text" 
+                id="busqueda-programa-general" 
+                placeholder="Buscar en todos los programas por código o nombre..." 
+                onkeyup='filtrarTablaProgramasGeneral()'
+                class="input-filtro-modal"
+            >
+
+            <table id="tabla-programas-general" class="tabla-modal">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Versión</th>
+                        <th>Duración</th>
+                        <th>Área</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for programa in programas_todos %}
+                    <tr>
+                        <td>{{ programa.codigo }}</td>
+                        <td>{{ programa.nombre }}</td>
+                        <td>{{ programa.version }}</td>
+                        <td>{{ programa.duracion }}</td>
+                        <td>{{ programa.area.nombre|default:"-" }}</td>
+                        <td>
+                            <button type="button" class="btn-seleccionar" 
+                                    onclick='seleccionarPrograma(
+                                        "{{ programa.codigo|escapejs }}",
+                                        "{{ programa.nombre|escapejs }}",
+                                        "{{ programa.version|escapejs }}",
+                                        "{{ programa.duracion|escapejs }}"
+                                    )'>
+                                Seleccionar
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="modal-busqueda-botones">
+                <button type="button" class="btn-volver-paso" onclick="volverAPasoArea()">← Volver a Áreas</button>
+                <button type="button" class="btn-cerrar-modal" onclick='cerrarModalBusqueda()'>Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- ✅ Modal con calendario, resumen y fechas programadas -->
+    <div id="modal-dia" class="modal" style="display: none;">
+        <div class="modal-contenido modal-dia-contenido">
+            <h3 id="titulo-modal" class="modal-dia-titulo">Configurar {{ diaNombre }}</h3>
+            <p><strong>Horario:</strong></p>
+            <input 
+                type="text" 
+                id="horario-dia" 
+                placeholder="Ej: 8:00 AM - 12:00 PM" 
+                class="input-horario-dia"
+            >
+            <!-- Contador de horas en el modal -->
+            <div class="contador-horas-modal">
+                <div class="contador-horas-linea">
+                    <strong>🕗 Horas de este día:</strong> 
+                    <span id="horas-dia-valor" class="contador-horas-valor">0.0</span> horas
+                </div>
+                <div class="contador-horas-linea">
+                    <strong>📊 Total semanal estimado:</strong> 
+                    <span id="total-semanal-valor" class="contador-horas-valor">0.0</span> horas
+                </div>
+            </div>
+            <!-- Mensaje de advertencia de duración -->
+            <div id="mensaje-duracion-modal" class="mensaje-duracion-modal">
+                <span id="texto-duracion-modal">Faltan 0.0h para completar el programa</span>
+                <!-- ✅ NUEVO: Elemento para advertencias dinámicas -->
+                <div id="advertencia-duracion-modal" class="advertencia-duracion-modal"></div>
+            </div>
+            <!-- Navegación del mes -->
+            <div class="navegacion-mes">
+                <button 
+                    id="prev-mes" 
+                    onclick='cambiarMes(-1)' 
+                    class="btn-navegacion-mes"
+                >‹</button>
+                <span id="nombre-mes" class="nombre-mes">Abril 2025</span>
+                <button 
+                    id="next-mes" 
+                    onclick='cambiarMes(1)' 
+                    class="btn-navegacion-mes"
+                >›</button>
+            </div>
+            <!-- Calendario -->
+            <div id="calendario-dia" class="calendario-dia">
+                <!-- Los días se generarán aquí dinámicamente -->
+            </div>
+            <!-- Botones -->
+            <div class="modal-dia-botones">
+                <button 
+                    type="button" 
+                    class="btn-cerrar-modal btn-modal-cancelar" 
+                    onclick='cerrarModalDia()'
+                >
+                    ← Cancelar
+                </button>
+                <button 
+                    type="button" 
+                    class="btn-submit btn-modal-guardar" 
+                    onclick='guardarDiaSeleccionado()'
+                >
+                    ✅ Guardar Día
+                </button>
+            </div>
+        </div>
+    </div>
+<script>
+// === CONSTANTES Y VARIABLES GLOBALES ===
+const DIAS_SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const DIAS_MAP = { 
+    'lunes': 0, 'martes': 1, 'miércoles': 2, 'jueves': 3, 
+    'viernes': 4, 'sábado': 5, 'domingo': 6 
+};
+
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let diaActual = '';
+let formularioActivo = 'regular';
+
+// Variables para el modal de áreas
+let areaSeleccionadaId = null;
+let areaSeleccionadaNombre = '';
+let areaSeleccionadaCantidad = 0;
+
+// Objeto principal para gestionar ambos formularios
+window.formulariosOferta = {
+    regular: { diasSeleccionados: {} },
+    campesena: { diasSeleccionados: {} }
+};
+
+// === FUNCIONES DE UTILIDAD ===
+function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function nombreMes(mesIndex) {
+    return MESES[mesIndex];
+}
+
+function getFormSuffix(tipoFormulario) {
+    return tipoFormulario === 'regular' ? '' : '_campesena';
+}
+
+function getElementId(id, tipoFormulario) {
+    return tipoFormulario === 'regular' ? id : `${id}_campesena`;
+}
+
+// === INICIALIZACIÓN ===
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarEventListeners();
+    inicializarMunicipios('');
+    inicializarMunicipios('_campesena');
+});
+
+function inicializarEventListeners() {
+    // Listener para horario en modal
+    document.getElementById('horario-dia')?.addEventListener('input', actualizarContadorModal);
+    
+    // Listeners para fechas de inicio
+    ['', '_campesena'].forEach(sufijo => {
+        const fechaInicio = document.getElementById(`fecha_inicio${sufijo}`);
+        if (fechaInicio) {
+            fechaInicio.addEventListener('change', function() {
+                const tipo = sufijo ? 'campesena' : 'regular';
+                if (Object.keys(window.formulariosOferta[tipo].diasSeleccionados).length > 0) {
+                    validarFechasContraInicio(tipo);
+                }
+            });
+        }
+    });
+
+    // Listeners para envío de formularios
+    ['form-regular', 'form-campesena'].forEach(formId => {
+        document.getElementById(formId)?.addEventListener('submit', manejarEnvioFormulario);
+    });
+}
+
+function inicializarMunicipios(sufijo) {
+    const departamentoSelect = document.getElementById(`departamento${sufijo}`);
+    const municipioSelect = document.getElementById(`municipio${sufijo}`);
+    
+    if (!departamentoSelect || !municipioSelect) return;
+    
+    const todasLasOpciones = Array.from(municipioSelect.querySelectorAll('option[data-departamento]'));
+    
+    departamentoSelect.addEventListener('change', function() {
+        const departamentoId = this.value;
+        municipioSelect.innerHTML = '<option value="">Selecciona un municipio</option>';
+        municipioSelect.disabled = true;
+        
+        if (departamentoId) {
+            const opcionesFiltradas = todasLasOpciones.filter(opcion => 
+                opcion.dataset.departamento === departamentoId
+            );
+            
+            opcionesFiltradas.forEach(opcion => municipioSelect.appendChild(opcion.cloneNode(true)));
+            municipioSelect.disabled = opcionesFiltradas.length === 0;
+        }
+    });
+    
+    if (departamentoSelect.value) departamentoSelect.dispatchEvent(new Event('change'));
+}
+
+function mostrarFormulario(tipo) {
+    document.getElementById('seccion-seleccion').style.display = 'none';
+    document.getElementById('formulario-regular').style.display = tipo === 'regular' ? 'block' : 'none';
+    document.getElementById('formulario-campesena').style.display = tipo === 'campesena' ? 'block' : 'none';
+    
+    inicializarSeleccionTipo(tipo);
+    formularioActivo = tipo;
+    
+    // ✅ INICIALIZAR CAMPOS DE EMPRESA PARA EL FORMULARIO ACTIVO
+    const tipoAcceso = document.getElementById(`tipo_acceso_${tipo}`).value;
+    toggleCamposEmpresa(tipoAcceso, tipo);
+}
+
+function inicializarSeleccionTipo(formulario) {
+    const tipoSeleccionado = document.getElementById(`tipo_acceso_${formulario}`).value;
+    const opciones = document.querySelectorAll(`#formulario-${formulario} .opcion-tarjeta`);
+    
+    opciones.forEach(opcion => {
+        const esActiva = (tipoSeleccionado === 'abierta' && opcion.textContent.includes('Abierta')) ||
+                         (tipoSeleccionado === 'cerrada' && opcion.textContent.includes('Cerrada'));
+        
+        opcion.style.borderColor = esActiva ? '#007bff' : '#6c757d';
+        const check = opcion.querySelector('.check-tipo');
+        if (check) check.style.background = esActiva ? '#007bff' : 'transparent';
+        const texto = opcion.querySelector('div > div:first-child');
+        if (texto) texto.style.color = esActiva ? '#007bff' : '#6c757d';
+    });
+}
+function seleccionarTipoAcceso(tipo, elemento, formulario) {
+    const opciones = document.querySelectorAll(`#formulario-${formulario} .opcion-tarjeta`);
+    
+    opciones.forEach(opcion => {
+        opcion.style.borderColor = '#6c757d';
+        const check = opcion.querySelector('.check-tipo');
+        if (check) check.style.background = 'transparent';
+        const texto = opcion.querySelector('div > div:first-child');
+        if (texto) texto.style.color = '#6c757d';
+    });
+    
+    elemento.style.borderColor = '#007bff';
+    const checkSeleccionado = elemento.querySelector('.check-tipo');
+    if (checkSeleccionado) checkSeleccionado.style.background = '#007bff';
+    const textoSeleccionado = elemento.querySelector('div > div:first-child');
+    if (textoSeleccionado) textoSeleccionado.style.color = '#007bff';
+    
+    document.getElementById(`tipo_acceso_${formulario}`).value = tipo;
+    
+    // ✅ NUEVO: Mostrar/ocultar campos según el tipo de acceso
+    toggleCamposEmpresa(tipo, formulario);
+}
+// ✅ FUNCIÓN MEJORADA: Manejar ambos formularios
+function toggleCamposEmpresa(tipoAcceso, formulario) {
+    const sufijo = formulario === 'regular' ? '_regular' : '_campesena';
+    
+    // IDs para ambos formularios
+    const empresaSolicitante = document.getElementById(`empresa_solicitante${sufijo}`);
+    const cartaEmpresa = document.getElementById(`carta_empresa${sufijo}`);
+    const empresaCampos = document.getElementById(`empresa_campos${sufijo}`);
+    const cartaEmpresaCampos = document.getElementById(`carta_empresa_campos${sufijo}`);
+    
+    if (tipoAcceso === 'abierta') {
+        // Ocultar campos de empresa
+        if (empresaCampos) empresaCampos.classList.add('oculto');
+        if (cartaEmpresaCampos) cartaEmpresaCampos.classList.add('oculto');
+        
+        // Quitar required y limpiar valores
+        if (empresaSolicitante) {
+            empresaSolicitante.required = false;
+            empresaSolicitante.value = '';
+        }
+        if (cartaEmpresa) {
+            cartaEmpresa.required = false;
+            cartaEmpresa.value = '';
+        }
+        
+    } else if (tipoAcceso === 'cerrada') {
+        // Mostrar campos de empresa
+        if (empresaCampos) empresaCampos.classList.remove('oculto');
+        if (cartaEmpresaCampos) cartaEmpresaCampos.classList.remove('oculto');
+        
+        // Agregar required
+        if (empresaSolicitante) empresaSolicitante.required = true;
+        if (cartaEmpresa) cartaEmpresa.required = true;
+    }
+}
+function inicializarCamposEmpresa() {
+    // Para formulario regular
+    const tipoAccesoRegular = document.getElementById('tipo_acceso_regular').value;
+    toggleCamposEmpresa(tipoAccesoRegular, 'regular');
+    
+    // Para formulario campesena
+    const tipoAccesoCampesena = document.getElementById('tipo_acceso_campesena').value;
+    toggleCamposEmpresa(tipoAccesoCampesena, 'campesena');
+}
+
+// Llamar a la inicialización cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarEventListeners();
+    inicializarMunicipios('');
+    inicializarMunicipios('_campesena');
+    inicializarCamposEmpresa(); // ✅ INICIALIZAR CAMPOS DE EMPRESA
+});
+// === FUNCIONES PARA GESTIÓN DE DÍAS Y HORARIOS ===
+function toggleDia(checkbox, diaNombre) {
+    toggleDiaGenerico(checkbox, diaNombre, 'regular');
+}
+
+function toggleDiaCampesena(checkbox, diaNombre) {
+    toggleDiaGenerico(checkbox, diaNombre, 'campesena');
+}
+
+function toggleDiaGenerico(checkbox, diaNombre, tipoFormulario) {
+    const horarioInputId = getElementId('horario_formacion', tipoFormulario);
+    const horarioInput = document.getElementById(horarioInputId);
+    const horarioGlobal = horarioInput.value.trim();
+    const horasDiarias = calcularHorasDiarias(horarioGlobal);
+    
+    if (!horarioGlobal) {
+        alert('Por favor, ingresa primero el horario de formación.');
+        checkbox.checked = false;
+        return;
+    }
+    
+    const diasSeleccionados = window.formulariosOferta[tipoFormulario].diasSeleccionados;
+    
+    if (checkbox.checked && !diasSeleccionados[diaNombre.toLowerCase()]) {
+        const diasActuales = Object.keys(diasSeleccionados).length;
+        const totalHoras = (diasActuales + 1) * horasDiarias;
+        
+        if (totalHoras > 40) {
+            alert('¡No puedes exceder las 40 horas semanales! Desmarca algunos días o ajusta el horario.');
+            checkbox.checked = false;
+            return;
+        }
+        
+        abrirModalDia(diaNombre, tipoFormulario);
+    } else if (!checkbox.checked && diasSeleccionados[diaNombre.toLowerCase()]) {
+        delete diasSeleccionados[diaNombre.toLowerCase()];
+        actualizarCamposFormulario(tipoFormulario);
+    }
+}
+
+function actualizarCamposFormulario(tipoFormulario) {
+    const sufijo = getFormSuffix(tipoFormulario);
+    const diasSeleccionados = window.formulariosOferta[tipoFormulario].diasSeleccionados;
+    
+    const todasFechas = Object.values(diasSeleccionados)
+        .flatMap(dia => dia.fechas)
+        .map(f => {
+            const [d, m, y] = f.split('/');
+            return new Date(y, m - 1, d);
+        })
+        .sort((a, b) => a - b);
+    
+    // Limpiar campos si no hay fechas
+    if (todasFechas.length === 0) {
+        [`fecha_inicio${sufijo}`, `fecha_fin${sufijo}`, `fecha_mes1${sufijo}`, `fecha_mes2${sufijo}`].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        
+        [`dias-mes-1${sufijo}`, `dias-mes-2${sufijo}`].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = id.includes('mes-1') ? 'No hay sesiones aún' : 'No hay segundo mes aún';
+        });
+        
+        return;
+    }
+    
+    // Establecer fecha de inicio y fin
+    const fechaInicio = todasFechas[0];
+    const fechaFin = todasFechas[todasFechas.length - 1];
+    
+    document.getElementById(`fecha_inicio${sufijo}`).value = fechaInicio.toISOString().split('T')[0];
+    document.getElementById(`fecha_fin${sufijo}`).value = fechaFin.toISOString().split('T')[0];
+    
+    // Agrupar fechas por mes
+    const mesesMap = {};
+    todasFechas.forEach(fecha => {
+        const mesKey = `${fecha.getFullYear()}-${(fecha.getMonth() + 1).toString().padStart(2, '0')}`;
+        if (!mesesMap[mesKey]) mesesMap[mesKey] = [];
+        mesesMap[mesKey].push(fecha);
+    });
+    
+    const mesesOrdenados = Object.keys(mesesMap).sort();
+    
+    // Establecer mes 1
+    const primerMesFechas = mesesMap[mesesOrdenados[0]];
+    document.getElementById(`fecha_mes1${sufijo}`).value = primerMesFechas[0].toISOString().split('T')[0];
+    document.getElementById(`dias-mes-1${sufijo}`).textContent = 
+        `${MESES[primerMesFechas[0].getMonth()]} ${primerMesFechas[0].getFullYear()}: ${primerMesFechas.length} día(s)`;
+    
+    // Establecer mes 2 si existe
+    if (mesesOrdenados.length > 1) {
+        const segundoMesFechas = mesesMap[mesesOrdenados[1]];
+        document.getElementById(`fecha_mes2${sufijo}`).value = segundoMesFechas[0].toISOString().split('T')[0];
+        document.getElementById(`dias-mes-2${sufijo}`).textContent = 
+            `${MESES[segundoMesFechas[0].getMonth()]} ${segundoMesFechas[0].getFullYear()}: ${segundoMesFechas.length} día(s)`;
+    } else {
+        document.getElementById(`fecha_mes2${sufijo}`).value = '';
+        document.getElementById(`dias-mes-2${sufijo}`).textContent = 'No hay segundo mes aún';
+    }
+    
+    // Actualizar horarios
+    const horarios = Object.entries(diasSeleccionados)
+        .map(([dia, data]) => `${capitalize(dia)}: ${data.horario}`)
+        .join(' | ');
+    
+    document.getElementById(`horario_formacion${sufijo}`).value = horarios;
+    document.getElementById(`horario_formacion_input${sufijo}`).value = horarios;
+    
+    // Actualizar checkboxes
+    Object.keys(diasSeleccionados).forEach(dia => {
+        const checkbox = document.querySelector(`input[name="dias_programacion"][value="${capitalize(dia)}"][data-form="${tipoFormulario}"]`);
+        if (checkbox) {
+            checkbox.checked = true;
+            checkbox.setAttribute('data-configurado', 'true');
+        }
+    });
+    
+    document.getElementById(`dias_seleccionados${sufijo}`).value = Object.keys(diasSeleccionados).join(',');
+}
+
+// === FUNCIONES PARA MODALES ===
+
+// === MODAL DE BÚSQUEDA DE PROGRAMAS ===
+function abrirModalBusqueda() {
+    document.getElementById('modal-busqueda').style.display = 'flex';
+    mostrarPasoArea();
+}
+
+function cerrarModalBusqueda() {
+    document.getElementById('modal-busqueda').style.display = 'none';
+}
+
+// === FUNCIONES PARA EL FLUJO DE ÁREAS ===
+function mostrarPasoArea() {
+    // Resetear selección
+    areaSeleccionadaId = null;
+    areaSeleccionadaNombre = '';
+    areaSeleccionadaCantidad = 0;
+    
+    // Resetear select
+    document.getElementById('select-area-principal').value = '';
+    document.getElementById('info-area-seleccionada').style.display = 'none';
+    
+    // Mostrar paso 1, ocultar otros
+    document.getElementById('paso-seleccion-area').style.display = 'block';
+    document.getElementById('paso-lista-programas').style.display = 'none';
+    document.getElementById('paso-busqueda-general').style.display = 'none';
+}
+
+function seleccionarAreaDesdeSelect() {
+    const select = document.getElementById('select-area-principal');
+    const areaId = select.value;
+    const areaNombre = select.options[select.selectedIndex]?.text || '';
+    
+    if (areaId) {
+        areaSeleccionadaId = areaId;
+        areaSeleccionadaNombre = areaNombre;
+        
+        // Obtener la cantidad de programas para esta área
+        obtenerCantidadProgramasArea(areaId);
+        
+        // Mostrar información del área seleccionada
+        document.getElementById('nombre-area-seleccionada').textContent = areaNombre;
+        document.getElementById('info-area-seleccionada').style.display = 'block';
+    } else {
+        // Ocultar información si no hay área seleccionada
+        document.getElementById('info-area-seleccionada').style.display = 'none';
+    }
+}
+
+function obtenerCantidadProgramasArea(areaId) {
+    // Hacer petición para obtener la cantidad de programas
+    fetch(`/oferta/programas-por-area/?area_id=${areaId}`)
+        .then(response => response.json())
+        .then(data => {
+            const cantidad = data.programas ? data.programas.length : 0;
+            areaSeleccionadaCantidad = cantidad;
+            
+            // Actualizar la información mostrada
+            const textoCantidad = cantidad === 1 ? '1 programa' : `${cantidad} programas`;
+            document.getElementById('cantidad-programas-area').textContent = textoCantidad;
+        })
+        .catch(error => {
+            console.error('Error al obtener cantidad de programas:', error);
+            document.getElementById('cantidad-programas-area').textContent = 'Programas no disponibles';
+        });
+}
+
+function continuarAProgramas() {
+    if (!areaSeleccionadaId) {
+        alert('Por favor, selecciona un área primero.');
+        return;
+    }
+    
+    // Actualizar título
+    document.getElementById('titulo-area-seleccionada').textContent = `Programas: ${areaSeleccionadaNombre}`;
+    
+    // Mostrar paso 2
+    document.getElementById('paso-seleccion-area').style.display = 'none';
+    document.getElementById('paso-lista-programas').style.display = 'block';
+    
+    // Cargar programas del área en formato tabla
+    cargarProgramasPorAreaTabla();
+}
+
+function cargarProgramasPorAreaTabla() {
+    const tablaBody = document.getElementById('cuerpo-tabla-programas-area');
+    const mensajeSinProgramas = document.getElementById('mensaje-sin-programas-area');
+    const cargando = document.getElementById('cargando-programas');
+    const tabla = document.getElementById('tabla-programas-area');
+    
+    if (!areaSeleccionadaId) {
+        mensajeSinProgramas.style.display = 'block';
+        tabla.style.display = 'none';
+        return;
+    }
+    
+    // Mostrar loading y ocultar tabla
+    cargando.style.display = 'block';
+    tabla.style.display = 'none';
+    mensajeSinProgramas.style.display = 'none';
+    tablaBody.innerHTML = '';
+    
+    // Hacer petición AJAX para obtener programas por área
+    fetch(`/oferta/programas-por-area/?area_id=${areaSeleccionadaId}`)
+        .then(response => response.json())
+        .then(data => {
+            cargando.style.display = 'none';
+            
+            if (data.programas && data.programas.length > 0) {
+                mostrarProgramasEnTabla(data.programas);
+                tabla.style.display = 'table';
+            } else {
+                mensajeSinProgramas.style.display = 'block';
+                tabla.style.display = 'none';
+            }
+        })
+        .catch(error => {
+            console.error('Error al cargar programas:', error);
+            cargando.style.display = 'none';
+            mensajeSinProgramas.innerHTML = `
+                <p>Error al cargar los programas</p>
+                <button type="button" onclick="cargarProgramasPorAreaTabla()" class="btn-busqueda-general" style="margin-top: 15px;">
+                    🔄 Reintentar
+                </button>
+            `;
+            mensajeSinProgramas.style.display = 'block';
+            tabla.style.display = 'none';
+        });
+}
+
+function mostrarProgramasEnTabla(programas) {
+    const tablaBody = document.getElementById('cuerpo-tabla-programas-area');
+    
+    let html = '';
+    
+    programas.forEach(programa => {
+        html += `
+            <tr>
+                <td>${programa.codigo}</td>
+                <td>${programa.nombre}</td>
+                <td>${programa.version}</td>
+                <td>${programa.duracion}</td>
+                <td>
+                    <button type="button" class="btn-seleccionar" 
+                            onclick="seleccionarProgramaDesdeTabla(
+                                '${programa.codigo.replace(/'/g, "\\'")}',
+                                '${programa.nombre.replace(/'/g, "\\'")}',
+                                '${programa.version.replace(/'/g, "\\'")}',
+                                '${programa.duracion}'
+                            )">
+                        Seleccionar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tablaBody.innerHTML = html;
+}
+
+function seleccionarProgramaDesdeTabla(codigo, nombre, version, duracion) {
+    seleccionarPrograma(codigo, nombre, version, duracion);
+}
+
+function volverAPasoArea() {
+    mostrarPasoArea();
+}
+
+function mostrarBusquedaGeneral() {
+    document.getElementById('paso-seleccion-area').style.display = 'none';
+    document.getElementById('paso-busqueda-general').style.display = 'block';
+    document.getElementById('busqueda-programa-general').focus();
+    filtrarTablaProgramasGeneral();
+}
+
+// === FUNCIONES DE FILTRADO ===
+function filtrarTablaProgramasArea() {
+    const input = document.getElementById('busqueda-programa-area');
+    const filter = input.value.toLowerCase();
+    const tabla = document.getElementById('tabla-programas-area');
+    const filas = tabla.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    
+    let filasVisibles = 0;
+    
+    for (let i = 0; i < filas.length; i++) {
+        const celdas = filas[i].getElementsByTagName('td');
+        let encontrado = false;
+        
+        // Buscar en código y nombre (primeras dos columnas)
+        for (let j = 0; j < 2; j++) {
+            if (celdas[j].textContent.toLowerCase().includes(filter)) {
+                encontrado = true;
+                break;
+            }
+        }
+        
+        filas[i].style.display = encontrado ? '' : 'none';
+        if (encontrado) filasVisibles++;
+    }
+    
+    // Mostrar mensaje si no hay resultados
+    const mensajeSinResultados = document.getElementById('mensaje-sin-resultados-area');
+    
+    if (filasVisibles === 0 && filter) {
+        if (!mensajeSinResultados) {
+            const mensaje = document.createElement('div');
+            mensaje.id = 'mensaje-sin-resultados-area';
+            mensaje.className = 'mensaje-vacio';
+            mensaje.innerHTML = `<p>No se encontraron programas que coincidan con "${filter}"</p>`;
+            tabla.parentNode.insertBefore(mensaje, tabla.nextSibling);
+        }
+    } else if (mensajeSinResultados) {
+        mensajeSinResultados.remove();
+    }
+}
+
+function filtrarTablaProgramas() {
+    const input = document.getElementById('busqueda-programa');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('tabla-programas');
+    const tr = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < tr.length; i++) {
+        const td = tr[i].getElementsByTagName('td');
+        let encontrado = false;
+        
+        for (let j = 0; j < td.length - 1; j++) {
+            if (td[j].innerText.toLowerCase().includes(filter)) {
+                encontrado = true;
+                break;
+            }
+        }
+        
+        tr[i].style.display = encontrado ? '' : 'none';
+    }
+}
+
+function filtrarTablaProgramasGeneral() {
+    const input = document.getElementById('busqueda-programa-general');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('tabla-programas-general');
+    const tr = table.getElementsByTagName('tr');
+    let filasVisibles = 0;
+    
+    for (let i = 1; i < tr.length; i++) {
+        const tds = tr[i].getElementsByTagName('td');
+        let encontrado = false;
+        
+        for (let j = 0; j < tds.length - 1; j++) {
+            if (tds[j].innerText.toLowerCase().includes(filter)) {
+                encontrado = true;
+                break;
+            }
+        }
+        
+        tr[i].style.display = encontrado ? '' : 'none';
+        if (encontrado) filasVisibles++;
+    }
+    
+    // Mostrar mensaje si no hay resultados
+    const mensajeNoResultados = table.parentNode.querySelector('.mensaje-no-resultados');
+    
+    if (filasVisibles === 0 && filter) {
+        if (!mensajeNoResultados) {
+            const mensaje = document.createElement('div');
+            mensaje.className = 'mensaje-vacio mensaje-no-resultados';
+            mensaje.innerHTML = `<p>No se encontraron programas que coincidan con "${filter}"</p>`;
+            table.parentNode.insertBefore(mensaje, table.nextSibling);
+        }
+    } else if (mensajeNoResultados) {
+        mensajeNoResultados.remove();
+    }
+}
+
+function seleccionarPrograma(codigo, nombre, version, duracion) {
+    // Actualizar ambos formularios
+    ['', '_campesena'].forEach(sufijo => {
+        document.getElementById(`codigo_formacion${sufijo}`).value = codigo;
+        document.getElementById(`nombre_programa${sufijo}`).value = nombre;
+        document.getElementById(`version${sufijo}`).value = version;
+        document.getElementById(`duracion${sufijo}`).value = duracion;
+    });
+    
+    cerrarModalBusqueda();
+}
+
+// === FUNCIONES PARA MODAL DE DÍAS (EXISTENTES) ===
+function abrirModalDia(diaNombre, tipoFormulario) {
+    diaActual = diaNombre.toLowerCase();
+    formularioActivo = tipoFormulario;
+    
+    // Verificar fecha de inicio
+    const fechaInicioId = getElementId('fecha_inicio', tipoFormulario);
+    const fechaInicioInput = document.getElementById(fechaInicioId);
+    
+    if (!fechaInicioInput || !fechaInicioInput.value) {
+        alert('Primero debes establecer la fecha de inicio del programa antes de configurar los días.');
+        
+        const checkbox = document.querySelector(`input[name="dias_programacion"][value="${capitalize(diaActual)}"][data-form="${formularioActivo}"]`);
+        if (checkbox) checkbox.checked = false;
+        
+        return;
+    }
+    
+    document.getElementById('titulo-modal').textContent = `Configurar ${diaNombre}`;
+    const horarioGuardado = window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]?.horario || '';
+    document.getElementById('horario-dia').value = horarioGuardado;
+    
+    // Establecer mes actual basado en la fecha de inicio
+    const fechaInicio = new Date(fechaInicioInput.value);
+    currentMonth = fechaInicio.getMonth();
+    currentYear = fechaInicio.getFullYear();
+    
+    renderizarCalendario(diaNombre);
+    document.getElementById('modal-dia').style.display = 'flex';
+    actualizarContadorModal();
+}
+
+function renderizarCalendario(diaNombre) {
+    const diaSemana = DIAS_MAP[diaNombre.toLowerCase()];
+    
+    document.getElementById('nombre-mes').textContent = `${MESES[currentMonth]} ${currentYear}`;
+    
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDay = firstDay.getDay();
+    
+    // Obtener fecha de inicio
+    const fechaInicioId = getElementId('fecha_inicio', formularioActivo);
+    const fechaInicioInput = document.getElementById(fechaInicioId);
+    const fechaInicioPrograma = fechaInicioInput ? new Date(fechaInicioInput.value) : null;
+    
+    const contenedor = document.getElementById('calendario-dia');
+    contenedor.innerHTML = '';
+    
+    // Encabezados de días
+    ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(dia => {
+        const th = document.createElement('div');
+        th.textContent = dia;
+        th.style = "font-weight: bold; text-align: center; font-size: 0.8em; color: #666;";
+        contenedor.appendChild(th);
+    });
+    
+    // Días vacíos al inicio
+    for (let i = 0; i < startingDay; i++) {
+        contenedor.appendChild(document.createElement('div'));
+    }
+    
+    // Días del mes
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(currentYear, currentMonth, day);
+        const fechaStr = date.toLocaleDateString('es-ES');
+        const div = document.createElement('div');
+        
+        div.textContent = day;
+        div.dataset.fecha = fechaStr;
+        div.dataset.timestamp = date.getTime();
+        
+        // Estilos base
+        div.style = "cursor: pointer; padding: 6px; text-align: center; border-radius: 50%; transition: all 0.2s;";
+        
+        // Verificar si es el día de la semana correcto
+        if (date.getDay() === diaSemana) {
+            // Verificar si la fecha es anterior a la fecha de inicio
+            if (fechaInicioPrograma && date < fechaInicioPrograma) {
+                // Fecha anterior - deshabilitar
+                div.style.opacity = '0.4';
+                div.style.cursor = 'not-allowed';
+                div.style.backgroundColor = '#ffebee';
+                div.style.color = '#c62828';
+                div.style.textDecoration = 'line-through';
+                div.title = `Fecha anterior al inicio del programa (${fechaInicioPrograma.toLocaleDateString('es-ES')})`;
+            } else {
+                // Fecha válida - habilitar
+                const isSelected = window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]?.fechas?.includes(fechaStr);
+                
+                if (isSelected) {
+                    div.style.backgroundColor = '#007bff';
+                    div.style.color = 'white';
+                    div.classList.add('selected');
+                }
+                
+                div.onclick = function() {
+                    this.classList.toggle('selected');
+                    this.style.backgroundColor = this.classList.contains('selected') ? '#007bff' : '';
+                    this.style.color = this.classList.contains('selected') ? 'white' : '';
+                };
+            }
+        } else {
+            // No es el día de la semana - deshabilitar
+            div.style.opacity = '0.4';
+            div.style.cursor = 'default';
+        }
+        
+        contenedor.appendChild(div);
+    }
+}
+
+function cambiarMes(delta) {
+    currentMonth += delta;
+    
+    if (currentMonth < 0) { 
+        currentMonth = 11; 
+        currentYear--; 
+    } else if (currentMonth > 11) { 
+        currentMonth = 0; 
+        currentYear++; 
+    }
+    
+    renderizarCalendario(capitalize(diaActual));
+}
+
+function guardarDiaSeleccionado() {
+    const horario = document.getElementById('horario-dia').value.trim();
+    const fechasElements = Array.from(document.querySelectorAll('#calendario-dia .selected'));
+    const fechas = fechasElements.map(el => el.dataset.fecha);
+    
+    // Obtener fecha de inicio para validación
+    const fechaInicioId = getElementId('fecha_inicio', formularioActivo);
+    const fechaInicioInput = document.getElementById(fechaInicioId);
+    const fechaInicioPrograma = fechaInicioInput ? new Date(fechaInicioInput.value) : null;
+    
+    if (!horario) {
+        alert(`Por favor, ingresa un horario para ${capitalize(diaActual)}.`);
+        return;
+    }
+
+    if (fechas.length === 0) {
+        alert(`Por favor, selecciona al menos una fecha para ${capitalize(diaActual)}.`);
+        return;
+    }
+    
+    // Validar que todas las fechas sean posteriores o iguales a la fecha de inicio
+    if (fechaInicioPrograma) {
+        const fechasInvalidas = [];
+        
+        fechasElements.forEach(element => {
+            const fechaTimestamp = parseInt(element.dataset.timestamp);
+            const fecha = new Date(fechaTimestamp);
+            
+            if (fecha < fechaInicioPrograma) {
+                fechasInvalidas.push(element.dataset.fecha);
+            }
+        });
+        
+        if (fechasInvalidas.length > 0) {
+            alert(`No puedes seleccionar fechas anteriores al inicio del programa (${fechaInicioPrograma.toLocaleDateString('es-ES')}).\nFechas inválidas: ${fechasInvalidas.join(', ')}`);
+            return;
+        }
+    }
+
+    const horasDia = calcularHorasDiarias(horario);
+    let diasConfigurados = Object.keys(window.formulariosOferta[formularioActivo].diasSeleccionados).length;
+    if (window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]) {
+        diasConfigurados--;
+    }
+
+    const horarioInputId = getElementId('horario_formacion', formularioActivo);
+    const horarioGlobal = document.getElementById(horarioInputId).value;
+    const horasDiariasGlobal = calcularHorasDiarias(horarioGlobal);
+    const totalSemanal = (diasConfigurados * horasDiariasGlobal) + horasDia;
+
+    if (totalSemanal > 40) {
+        alert('¡No puedes exceder las 40 horas semanales! Ajusta el horario o reduce los días.');
+        return;
+    }
+
+    let horasTotalesActuales = 0;
+    for (const [dia, data] of Object.entries(window.formulariosOferta[formularioActivo].diasSeleccionados)) {
+        const horasAntiguas = calcularHorasDiarias(data.horario) * data.fechas.length;
+        horasTotalesActuales += horasAntiguas;
+    }
+
+    if (window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]) {
+        const horasAntiguas = calcularHorasDiarias(window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual].horario) * 
+                              window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual].fechas.length;
+        horasTotalesActuales -= horasAntiguas;
+    }
+
+    const horasNuevas = horasDia * fechas.length;
+    const horasTotalesProyectadas = horasTotalesActuales + horasNuevas;
+
+    const duracionInputId = getElementId('duracion', formularioActivo);
+    const duracionPrograma = parseFloat(document.getElementById(duracionInputId).value) || 0;
+
+    if (horasTotalesProyectadas > duracionPrograma) {
+        if (!confirm(`Estás programando ${horasTotalesProyectadas}h, pero el programa dura solo ${duracionPrograma}h. ¿Deseas continuar?`)) {
+            return;
+        }
+    }
+
+    window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual] = { horario, fechas };
+    cerrarModalDia();
+    actualizarCamposFormulario(formularioActivo);
+
+    const checkbox = document.querySelector(`input[name="dias_programacion"][value="${capitalize(diaActual)}"][data-form="${formularioActivo}"]`);
+    if (checkbox) {
+        checkbox.checked = true;
+        checkbox.setAttribute('data-configurado', 'true');
+    }
+}
+
+function cerrarModalDia() {
+    document.getElementById('modal-dia').style.display = 'none';
+}
+
+// === FUNCIONES DE VALIDACIÓN Y CÁLCULO ===
+function parseHora(horaStr) {
+    if (!horaStr) return null;
+
+    // Normalizar: eliminar espacios, puntos y convertir a mayúsculas
+    const normalized = horaStr.trim().toUpperCase().replace(/\./g, '');
+    
+    // Detectar AM/PM
+    const ampmMatch = normalized.match(/(AM|PM)/);
+    const periodo = ampmMatch ? ampmMatch[1] : null;
+    
+    // Extraer solo los números (horas:minutos)
+    const timePart = normalized.replace(/(AM|PM)/g, '').trim();
+    
+    // Separar horas y minutos
+    const parts = timePart.split(':');
+    let hora = parseInt(parts[0], 10);
+    let minuto = parseInt(parts[1], 10);
+
+    if (isNaN(hora)) return null;
+    if (isNaN(minuto)) minuto = 0;
+
+    // Validar rangos
+    if (hora < 0 || hora > 23 || minuto < 0 || minuto > 59) return null;
+
+    // Convertir a 24h
+    if (periodo === 'PM' && hora < 12) hora += 12;
+    if (periodo === 'AM' && hora === 12) hora = 0;
+
+    const fecha = new Date();
+    fecha.setHours(hora, minuto, 0, 0);
+    
+    return fecha;
+}
+
+function calcularHorasDiarias(horarioStr) {
+    if (!horarioStr) return 0;
+    
+    const partes = horarioStr.split(' - ');
+    if (partes.length !== 2) return 0;
+    
+    const inicio = parseHora(partes[0].trim());
+    const fin = parseHora(partes[1].trim());
+    
+    if (!inicio || !fin) return 0;
+    
+    const diff = (fin - inicio) / (1000 * 60 * 60);
+    return diff > 0 ? diff : 0;
+}
+
+function actualizarContadorModal() {
+    const horarioInput = document.getElementById('horario-dia');
+    const horarioDia = horarioInput.value.trim();
+    const horasDia = calcularHorasDiarias(horarioDia);
+    
+    let diasConfigurados = Object.keys(window.formulariosOferta[formularioActivo].diasSeleccionados).length;
+    if (window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]) {
+        diasConfigurados--;
+    }
+
+    const horarioInputId = getElementId('horario_formacion', formularioActivo);
+    const horarioGlobal = document.getElementById(horarioInputId).value;
+    const horasDiariasGlobal = calcularHorasDiarias(horarioGlobal);
+
+    const totalSemanal = (diasConfigurados * horasDiariasGlobal) + horasDia;
+
+    let horasTotalesActuales = 0;
+    for (const [dia, data] of Object.entries(window.formulariosOferta[formularioActivo].diasSeleccionados)) {
+        const horasAntiguas = calcularHorasDiarias(data.horario) * data.fechas.length;
+        horasTotalesActuales += horasAntiguas;
+    }
+
+    if (window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual]) {
+        const horasAntiguas = calcularHorasDiarias(window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual].horario) * 
+                              window.formulariosOferta[formularioActivo].diasSeleccionados[diaActual].fechas.length;
+        horasTotalesActuales -= horasAntiguas;
+    }
+
+    const fechasSeleccionadas = Array.from(document.querySelectorAll('#calendario-dia .selected')).length;
+    const horasNuevas = horasDia * fechasSeleccionadas;
+    const horasTotalesProyectadas = horasTotalesActuales + horasNuevas;
+
+    const duracionInputId = getElementId('duracion', formularioActivo);
+    const duracionPrograma = parseFloat(document.getElementById(duracionInputId).value) || 0;
+
+    document.getElementById('horas-dia-valor').textContent = horasDia.toFixed(1);
+    document.getElementById('total-semanal-valor').textContent = totalSemanal.toFixed(1);
+
+    const advertenciaDuracion = document.getElementById('advertencia-duracion-modal');
+    if (advertenciaDuracion) {
+        if (horasTotalesProyectadas > duracionPrograma) {
+            advertenciaDuracion.textContent = `⚠️ Excedes la duración del programa (${duracionPrograma}h)`;
+            advertenciaDuracion.style.display = 'block';
+            advertenciaDuracion.style.color = '#d9534f';
+        } else if (horasTotalesProyectadas < duracionPrograma) {
+            advertenciaDuracion.textContent = `ℹ️ Faltan ${(duracionPrograma - horasTotalesProyectadas).toFixed(1)}h para completar el programa`;
+            advertenciaDuracion.style.display = 'block';
+            advertenciaDuracion.style.color = '#f0ad4e';
+        } else {
+            advertenciaDuracion.style.display = 'none';
+        }
+    }
+
+    const mensajeErrorModal = document.getElementById('mensaje-error-modal');
+    const btnGuardar = document.querySelector('#modal-dia .btn-submit');
+
+    if (totalSemanal > 40) {
+        if (mensajeErrorModal) mensajeErrorModal.style.display = 'block';
+        btnGuardar.disabled = true;
+        btnGuardar.style.opacity = '0.6';
+        btnGuardar.style.cursor = 'not-allowed';
+    } else {
+        if (mensajeErrorModal) mensajeErrorModal.style.display = 'none';
+        btnGuardar.disabled = false;
+        btnGuardar.style.opacity = '1';
+        btnGuardar.style.cursor = 'pointer';
+    }  
+}
+
+function validarFechasContraInicio(tipoFormulario) {
+    const fechaInicioId = getElementId('fecha_inicio', tipoFormulario);
+    const fechaInicioInput = document.getElementById(fechaInicioId);
+    const fechaInicioPrograma = fechaInicioInput ? new Date(fechaInicioInput.value) : null;
+    
+    if (!fechaInicioPrograma) return;
+    
+    const diasSeleccionados = window.formulariosOferta[tipoFormulario].diasSeleccionados;
+    let fechasInvalidas = [];
+    
+    // Verificar todas las fechas existentes
+    for (const [dia, data] of Object.entries(diasSeleccionados)) {
+        for (const fechaStr of data.fechas) {
+            const [d, m, y] = fechaStr.split('/');
+            const fecha = new Date(y, m - 1, d);
+            
+            if (fecha < fechaInicioPrograma) {
+                fechasInvalidas.push(fechaStr);
+            }
+        }
+    }
+    
+    // Si hay fechas inválidas, mostrar alerta y limpiar
+    if (fechasInvalidas.length > 0) {
+        alert(`La nueva fecha de inicio (${fechaInicioPrograma.toLocaleDateString('es-ES')}) es posterior a algunas fechas ya programadas.\nSe eliminarán las fechas inválidas: ${fechasInvalidas.join(', ')}`);
+        
+        // Limpiar fechas inválidas
+        for (const [dia, data] of Object.entries(diasSeleccionados)) {
+            diasSeleccionados[dia].fechas = data.fechas.filter(fechaStr => {
+                const [d, m, y] = fechaStr.split('/');
+                const fecha = new Date(y, m - 1, d);
+                return fecha >= fechaInicioPrograma;
+            });
+            
+            // Si no quedan fechas, eliminar el día
+            if (diasSeleccionados[dia].fechas.length === 0) {
+                delete diasSeleccionados[dia];
+                
+                // Desmarcar checkbox
+                const checkbox = document.querySelector(`input[name="dias_programacion"][value="${capitalize(dia)}"][data-form="${tipoFormulario}"]`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                    checkbox.removeAttribute('data-configurado');
+                }
+            }
+        }
+        
+        // Actualizar campos
+        actualizarCamposFormulario(tipoFormulario);
+    }
+}
+function manejarEnvioFormulario(e) {
+    const formId = this.id;
+    const tipoFormulario = formId === 'form-regular' ? 'regular' : 'campesena';
+    const sufijo = tipoFormulario === 'regular' ? '' : '_campesena';
+    
+    const tipoAccesoInput = document.getElementById(`tipo_acceso_${tipoFormulario}`);
+    
+    // ✅ CORREGIDO: Limpiar campos de empresa si es abierta
+    if (tipoAccesoInput.value === 'abierta') {
+        document.getElementById(`empresa_solicitante${sufijo}`).value = '';
+        document.getElementById(`carta_empresa${sufijo}`).value = '';
+    }
+
+    // Validar campos requeridos (solo los que están visibles)
+    const requiredFields = this.querySelectorAll('[required]');
+    let valid = true;
+    
+    requiredFields.forEach(field => {
+        // Solo validar campos visibles
+        if (field.offsetParent !== null && !field.value.trim()) {
+            valid = false;
+            field.style.borderColor = 'red';
+        } else {
+            field.style.borderColor = '';
+        }
+    });
+    
+    if (!valid) {
+        e.preventDefault();
+        alert('Por favor, completa todos los campos obligatorios.');
+        return;
+    }
+        // Validar horas programadas vs duración
+    let horasTotales = 0;
+    for (const [dia, data] of Object.entries(window.formulariosOferta[tipoFormulario].diasSeleccionados)) {
+        const horasDia = calcularHorasDiarias(data.horario);
+        horasTotales += horasDia * data.fechas.length;
+    }
+
+    const duracionInputId = getElementId('duracion', tipoFormulario);
+    const duracionPrograma = parseFloat(document.getElementById(duracionInputId).value) || 0;
+
+    if (Math.abs(horasTotales - duracionPrograma) > 0.5) {
+        if (!confirm(`Has programado ${horasTotales}h, pero el programa requiere ${duracionPrograma}h. ¿Deseas continuar?`)) {
+            e.preventDefault();
+            return;
+        }
+    }
+}
+</script>
+{% endblock %}

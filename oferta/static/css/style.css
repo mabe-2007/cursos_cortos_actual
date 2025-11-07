@@ -1,0 +1,533 @@
+/* ===== Reset básico ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+    background-color: #119c50;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.navbar a {
+    color: #ecf0f1;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+.navbar a:hover {
+    color: #1abc9c;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ===== Contenedor principal ===== */
+.container {
+    margin: 20px auto;
+    padding: 20px;
+    max-width: 1000px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Títulos ===== */
+h1, h2, h3 {
+    color: #2c3e50;
+    margin-top: 0;
+    font-weight: 600;
+}
+
+h2 {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+}
+
+h3 {
+    font-size: 1.3em;
+    margin-bottom: 15px;
+    color: #119c50;
+}
+
+/* ===== Botones ===== */
+button, .btn {
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    font-size: 1em;
+}
+
+button:hover, .btn:hover {
+    background-color: #16a085;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== Botones tipo oferta ===== */
+.botones-tipo {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 30px 20px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    margin: 30px auto;
+    max-width: 600px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.btn-tipo {
+    text-align: center;
+    padding: 20px 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    background: #f8f9fa;
+    outline: none;
+    border-radius: 12px;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.btn-tipo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    background: #f1f3f5;
+}
+
+.btn-tipo.regular .icono-circular {
+    background-color: #FF6B00;
+}
+
+.btn-tipo.campesena .icono-circular {
+    background-color: #4CAF50;
+}
+
+.icono-circular {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin: 0 auto;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.icono {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.btn-tipo span {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* ===== Formulario ===== */
+.formulario-contenido {
+    margin-top: 30px;
+    padding: 30px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.95em;
+    color: #444;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+    transition: all 0.25s ease;
+    background-color: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+.form-group input[readonly],
+.form-group input:disabled {
+    background-color: #f9f9f9;
+    color: #666;
+    cursor: not-allowed;
+}
+
+small {
+    display: block;
+    font-size: 0.8em;
+    color: #777;
+    margin-top: 4px;
+}
+
+/* Checkbox de días */
+.dias-checkbox-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #fafafa;
+}
+
+.dias-checkbox-container label {
+    display: flex;
+    align-items: center;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #f0f0f0;
+    transition: all 0.2s;
+}
+
+.dias-checkbox-container label:hover {
+    background: #e0e0e0;
+}
+
+.dias-checkbox-container input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    accent-color: #4CAF50;
+    cursor: pointer;
+}
+
+/* Botones de acción */
+.form-actions {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.btn-submit {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 28px;
+    font-size: 1.05em;
+    font-weight: 600;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.btn-submit:hover {
+    background-color: #388E3C;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+.btn-volver {
+    background-color: #6c757d;
+    color: white;
+    padding: 12px 24px;
+    font-size: 1em;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.btn-volver:hover {
+    background-color: #5a6268;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(108, 117, 125, 0.3);
+}
+
+/* ===== Modal ===== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-contenido {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.modal.show .modal-contenido {
+    transform: translateY(0);
+}
+
+.modal h3 {
+    margin-top: 0;
+    color: #2c3e50;
+    font-size: 1.4em;
+    font-weight: 600;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+    margin-bottom: 20px;
+}
+
+/* Input de búsqueda */
+#busqueda-programa {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+}
+
+#busqueda-programa:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+/* Tabla en modal */
+.tabla-modal {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+    font-size: 0.95em;
+}
+
+.tabla-modal th,
+.tabla-modal td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.tabla-modal th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    text-align: left;
+}
+
+.tabla-modal tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+/* Botones en tabla */
+.btn-seleccionar {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+}
+
+.btn-seleccionar:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+/* Botón cerrar modal */
+.btn-cerrar-modal {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: all 0.2s;
+    margin-top: 15px;
+}
+
+.btn-cerrar-modal:hover {
+    background-color: #5a6268;
+}
+
+/* Calendario */
+#calendario-dia {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin: 20px 0;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+#calendario-dia > div {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9em;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#calendario-dia > div:nth-child(-n+7) {
+    font-weight: bold;
+    color: #555;
+    background: none;
+    cursor: default;
+    height: auto;
+}
+
+#calendario-dia > div:not(:nth-child(-n+7)):not([style*="opacity"]) {
+    background: #e0e0e0;
+}
+
+#calendario-dia > div.selected {
+    background-color: #4CAF50 !important;
+    color: white !important;
+    font-weight: bold;
+}
+
+#calendario-dia > div[style*="opacity: 0.4"] {
+    background: #f0f0f0;
+    color: #aaa;
+}
+
+/* Navegación de mes */
+#nombre-mes {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: #2c3e50;
+}
+
+#prev-mes, #next-mes {
+    background: none;
+    border: none;
+    font-size: 1.3em;
+    cursor: pointer;
+    color: #555;
+    padding: 5px;
+    border-radius: 50%;
+}
+
+#prev-mes:hover, #next-mes:hover {
+    background: #f0f0f0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .botones-tipo {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .btn-tipo {
+        width: 100%;
+    }
+
+    .formulario-contenido {
+        padding: 20px;
+    }
+
+    .modal-contenido {
+        padding: 20px;
+        margin: 10px;
+    }
+
+    #calendario-dia {
+        gap: 4px;
+    }
+
+    #calendario-dia > div {
+        height: 32px;
+        font-size: 0.85em;
+    }
+}
+

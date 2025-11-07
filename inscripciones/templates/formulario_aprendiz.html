@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario del Aprendiz</title>
+    <link rel="stylesheet" href="{% static 'css/stylef.css' %}">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 🎯 Contenedor de mensajes de Django (mejorado) -->
+    {% if messages %}
+        <div class="container mt-4">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center" role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill me-2" style="font-size: 1.2rem; color: #198754;"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.2rem; color: #dc3545;"></i>
+                    {% endif %}
+                    <strong>{{ message }}</strong>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="container">
+        <h1 class="text-center mb-4">📋 Formulario del Aprendiz</h1>
+        <p class="lead text-center">Por favor, completa el siguiente formulario para hacer el preregistro al curso de formación.</p>
+
+        <form action="{% url 'inscripciones:formulario_aprendiz' %}" method="post" enctype="multipart/form-data" class="shadow p-4 rounded bg-light">
+            {% csrf_token %}
+
+            <!-- Nombre Completo -->
+            <div class="form-group mb-3">
+                <label for="nombre" class="form-label"><strong>Nombre:</strong></label>
+                <input type="text" name="nombre" id="nombre" class="form-control" required>
+                <div class="form-text text-muted">Solo se permiten letras y espacios.</div>
+            </div>
+
+            <!-- Apellido -->
+            <div class="form-group mb-3">
+                <label for="apellido" class="form-label"><strong>Apellido:</strong></label>
+                <input type="text" name="apellido" id="apellido" class="form-control" required>
+                <div class="form-text text-muted">Solo se permiten letras y espacios.</div>
+            </div>
+
+            <!-- Tipo de Identificación -->
+            <div class="form-group mb-3">
+                <label for="tipo_identificacion" class="form-label"><strong>Tipo de Identificación:</strong></label>
+                <select name="tipo_identificacion" id="tipo_identificacion" class="form-select" required>
+                    <option value="">Seleccione</option>
+                    <option value="CC">Cédula de Ciudadanía</option>
+                    <option value="TI">Tarjeta de Identidad</option>
+                    <option value="CE">Cédula de Extranjería</option>
+                    <option value="PA">Pasaporte</option>
+                </select>
+            </div>
+            
+            <!-- Número de Identificación -->
+            <div class="form-group mb-3">
+                <label for="numero_identificacion" class="form-label"><strong>Número de Identificación:</strong></label>
+                <input type="text" name="numero_identificacion" id="numero_identificacion" class="form-control" required>
+                <div class="form-text text-muted">Solo se permiten números.</div>
+            </div>
+
+            <!-- Correo Electrónico -->
+            <div class="form-group mb-3">
+                <label for="correo" class="form-label"><strong>Correo electrónico:</strong></label>
+                <input type="email" name="correo" id="correo" class="form-control" required>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="form-group mb-3">
+                <label for="telefono" class="form-label"><strong>Teléfono:</strong></label>
+                <input type="text" name="telefono" id="telefono" class="form-control">
+                <div class="form-text text-muted">Solo se permiten números.</div>
+            </div>
+
+            <!-- Ficha de Caracterización -->
+            <div class="form-group mb-3">
+                <label for="ficha_caracterizacion" class="form-label"><strong>Tipo Poblacion:</strong></label>
+                <select name="ficha_caracterizacion" id="ficha_caracterizacion" class="form-select">
+                    <option value="">Seleccione el tipo de población</option>
+                    {% for c in caracterizaciones %}
+                        <option value="{{ c.id }}">{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+
+                <!-- Espacio para mostrar la selección actual -->
+                <div id="tipo_poblacion_seleccionado" class="mt-2 text-muted" style="display: none;">
+                    <strong>Seleccionado:</strong> <span id="texto_seleccionado"></span>
+                </div>
+            </div>
+
+            <!-- PDF -->
+            <div class="form-group mb-3">
+                <label for="pdf" class="form-label"><strong>📄 Subir documento PDF (obligatorio):</strong></label>
+                <input type="file" name="pdf" id="pdf" accept="application/pdf" class="form-control" required>
+            </div>
+
+            <!-- Botón para enviar el formulario -->
+            <div class="form-group text-center">
+                <button type="submit" class="btn btn-primary btn-lg w-100">✅ Enviar Formulario</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script para mostrar la selección en tiempo real -->
+    <script>
+        document.getElementById('ficha_caracterizacion').addEventListener('change', function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var texto = selectedOption.text;
+            var div = document.getElementById('tipo_poblacion_seleccionado');
+            var span = document.getElementById('texto_seleccionado');
+
+            if (this.value) {
+                span.textContent = texto;
+                div.style.display = 'block';
+            } else {
+                div.style.display = 'none';
+            }
+        });
+    </script>
+
+    <!-- ✅ CORREGIDO: Script para preseleccionar tipo de población desde URL -->
+    <script>
+    // Capturar parámetro de la URL y seleccionar automáticamente la caracterización
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const caracterizacionParam = urlParams.get('caracterizacion');
+        
+        if (caracterizacionParam) {
+            const select = document.getElementById('ficha_caracterizacion');
+            const caracterizacionDecodificada = decodeURIComponent(caracterizacionParam);
+            
+            console.log('Buscando caracterización:', caracterizacionDecodificada);
+            
+            // Buscar la opción que coincida con el texto
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].text === caracterizacionDecodificada) {
+                    select.value = select.options[i].value;
+                    
+                    // Disparar el evento change para mostrar la selección
+                    const event = new Event('change');
+                    select.dispatchEvent(event);
+                    
+                    // Mostrar mensaje informativo
+                    console.log('✅ Caracterización preseleccionada:', caracterizacionDecodificada);
+                    
+                    // Mostrar mensaje al usuario
+                    const notification = document.createElement('div');
+                    notification.className = 'alert alert-info alert-dismissible fade show mt-3';
+                    notification.innerHTML = `
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Tipo de población preseleccionado:</strong> ${caracterizacionDecodificada}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.querySelector('.container').insertBefore(notification, document.querySelector('form'));
+                    
+                    break;
+                }
+            }
+        }
+    });
+    </script>
+
+    <!-- Validaciones de campos -->
+    <script>
+        // ✅ Validar solo letras y espacios
+        function soloLetras(e) {
+            const key = e.key;
+            const regex = /^[a-zA-Z\s]$/;
+            if (!regex.test(key) && key !== 'Backspace' && key !== 'Delete' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
+                e.preventDefault();
+                const campo = e.target;
+                campo.setCustomValidity("Solo se permiten letras y espacios.");
+                campo.reportValidity();
+            } else {
+                e.target.setCustomValidity("");
+            }
+        }
+
+        // ✅ Validar solo números
+        function soloNumeros(e) {
+            const key = e.key;
+            const regex = /^[0-9]$/;
+            if (!regex.test(key) && key !== 'Backspace' && key !== 'Delete' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
+                e.preventDefault();
+                const campo = e.target;
+                campo.setCustomValidity("Solo se permiten números.");
+                campo.reportValidity();
+            } else {
+                e.target.setCustomValidity("");
+            }
+        }
+
+        // ✅ Aplicar validación al teclear
+        document.getElementById('nombre').addEventListener('keydown', soloLetras);
+        document.getElementById('apellido').addEventListener('keydown', soloLetras);
+        document.getElementById('numero_identificacion').addEventListener('keydown', soloNumeros);
+        document.getElementById('telefono').addEventListener('keydown', soloNumeros);
+
+        // ✅ Validar al pegar en campos de texto (letras)
+        ['nombre', 'apellido'].forEach(id => {
+            document.getElementById(id).addEventListener('paste', function(e) {
+                setTimeout(() => {
+                    let valor = e.target.value;
+                    if (!/^[a-zA-Z\s]*$/.test(valor)) {
+                        e.target.value = valor.replace(/[^a-zA-Z\s]/g, '');
+                        e.target.setCustomValidity("Solo se permiten letras y espacios.");
+                        e.target.reportValidity();
+                    } else {
+                        e.target.setCustomValidity("");
+                    }
+                }, 10);
+            });
+        });
+
+        // ✅ Validar al pegar en campos numéricos
+        ['numero_identificacion', 'telefono'].forEach(id => {
+            document.getElementById(id).addEventListener('paste', function(e) {
+                setTimeout(() => {
+                    let valor = e.target.value;
+                    if (!/^[0-9]*$/.test(valor)) {
+                        e.target.value = valor.replace(/[^0-9]/g, '');
+                        e.target.setCustomValidity("Solo se permiten números.");
+                        e.target.reportValidity();
+                    } else {
+                        e.target.setCustomValidity("");
+                    }
+                }, 10);
+            });
+        });
+    </script>
+
+</body>
+</html>

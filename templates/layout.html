@@ -1,0 +1,34 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Mi Proyecto{% endblock %}</title>
+
+    <!-- Bootstrap CSS (ES OBLIGATORIO PARA QUE FUNCIONEN LAS CLASES DE BOOTSTRAP) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Tu estilo personalizado -->
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+<body>
+    <!-- Barra de navegación fija -->
+    <div class="navbar">
+        <a href="{% url 'oferta:crear_oferta' %}">Crear Oferta</a>
+        <a href="/solicitudes/">Consultar Solicitud</a>
+        <a href="#">Cerrar sesión</a>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- HTMX (opcional, si lo usas) -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+{% extends 'layout.html' %}
+
+{% block title %}Documentos de la Ficha{% endblock %}
+
+{% block extra_css %}
+<style>
+  .card { transition: all 0.3s ease; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important; }
+  .badge.bg-light { border: 1px solid #e9ecef; border-radius: 6px; font-weight: 500; }
+  
+  /* Estilos para formularios de subida */
+  .upload-form {
+    display: none;
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 2px dashed #dee2e6;
+  }
+  
+  .upload-btn {
+    cursor: pointer;
+  }
+
+  /* ✅ MEJORADO: Estilos para las notificaciones */
+  .alert-notification {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: none;
+    border-radius: 8px;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    min-width: 300px;
+    max-width: 90%;
+    animation: slideInDown 0.3s ease-out;
+  }
+
+  @keyframes slideInDown {
+    from {
+        transform: translateX(-50%) translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ✅ ALERTAS AL INICIO DEL CONTENIDO -->
+<div id="alert-container"></div>
+
+<!-- Agrega esto en tu template donde quieras mostrar la tabla -->
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">📊 Resumen de Aprendices Registrados</h4>
+            <div class="btn-group">
+                <button class="btn btn-sm btn-light" onclick="compartirResumen()" title="Compartir resumen">
+                    <i class="bi bi-share-fill me-1"></i> Compartir
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tipo de Población</th>
+                            <th>Meta</th>
+                            <th>Registrados</th>
+                            <th>Faltantes</th>
+                            <th>Porcentaje</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for caracterizacion in caracterizaciones_con_meta %}
+                        <tr>
+                            <td>
+                                <strong>{{ caracterizacion.nombre }}</strong>
+                            </td>
+                            <td>
+                                <!-- ✅ MOSTRAR EL CUPO QUE SE DIGITÓ EN EL FORMULARIO -->
+                                {{ caracterizacion.cupo }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-info">{{ caracterizacion.registrados }}</span>
+                            </td>
+                            <td>
+                                <span class="badge {% if caracterizacion.faltantes > 0 %}bg-warning{% else %}bg-success{% endif %}">
+                                    {{ caracterizacion.faltantes }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar 
+                                        {% if caracterizacion.porcentaje >= 100 %}bg-success
+                                        {% elif caracterizacion.porcentaje >= 75 %}bg-primary
+                                        {% elif caracterizacion.porcentaje >= 50 %}bg-info
+                                        {% else %}bg-warning{% endif %}" 
+                                        style="width: {{ caracterizacion.porcentaje }}%">
+                                        {{ caracterizacion.porcentaje|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if caracterizacion.porcentaje >= 100 %}
+                                    <span class="badge bg-success">Completado ✅</span>
+                                {% elif caracterizacion.porcentaje >= 75 %}
+                                    <span class="badge bg-primary">Avanzado 🔥</span>
+                                {% elif caracterizacion.porcentaje >= 50 %}
+                                    <span class="badge bg-info">En Progreso ⏳</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pendiente 📝</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <!-- Registrar nuevo aprendiz -->
+                                    <div class="tooltip-container">
+                                        <a href="{% url 'inscripciones:formulario_aprendiz' %}" 
+                                           class="btn btn-outline-success btn-icon"
+                                           data-bs-toggle="tooltip" 
+                                           title="Registrar nuevo aprendiz">
+                                            <i class="bi bi-person-plus-fill"></i>
+                                        </a>
+                                        <span class="custom-tooltip">Registrar nuevo aprendiz</span>
+                                    </div>
+                                    
+                                    <!-- Ver lista completa -->
+                                    <div class="tooltip-container">
+                                        <a href="{% url 'inscripciones:lista_aprendices' %}" 
+                                           class="btn btn-outline-primary btn-icon"
+                                           data-bs-toggle="tooltip" 
+                                           title="Ver lista completa">
+                                            <i class="bi bi-list-ul"></i>
+                                        </a>
+                                        <span class="custom-tooltip">Ver lista completa</span>
+                                    </div>
+                                    
+                                    <!-- Copiar enlace -->
+                                    <div class="tooltip-container">
+                                        <button class="btn btn-outline-secondary btn-icon"
+                                                onclick="copiarEnlaceCaracterizacion('{{ caracterizacion.nombre }}')"
+                                                data-bs-toggle="tooltip" 
+                                                title="Copiar enlace">
+                                            <i class="bi bi-link-45deg"></i>
+                                        </button>
+                                        <span class="custom-tooltip">Copiar enlace</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <!-- Fila de TOTAL -->
+                        <tr class="table-secondary fw-bold">
+                            <td>TOTAL</td>
+                            <td>{{ total_meta }}</td>
+                            <td>
+                                <span class="badge bg-dark">{{ total_registrados }}</span>
+                            </td>
+                            <td>
+                                <span class="badge {% if total_faltantes > 0 %}bg-warning{% else %}bg-success{% endif %}">
+                                    {{ total_faltantes }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar 
+                                        {% if total_porcentaje >= 100 %}bg-success
+                                        {% elif total_porcentaje >= 75 %}bg-primary
+                                        {% elif total_porcentaje >= 50 %}bg-info
+                                        {% else %}bg-warning{% endif %}" 
+                                        style="width: {{ total_porcentaje }}%">
+                                        {{ total_porcentaje|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if total_porcentaje >= 100 %}
+                                    <span class="badge bg-success">META ALCANZADA 🎉</span>
+                                {% elif total_porcentaje >= 75 %}
+                                    <span class="badge bg-primary">CERCA DE LA META 🔥</span>
+                                {% else %}
+                                    <span class="badge bg-warning">EN PROCESO ⏳</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <!-- Registrar nuevo aprendiz (TOTAL) -->
+                                    <div class="tooltip-container">
+                                        <a href="{% url 'inscripciones:formulario_aprendiz' %}" 
+                                           class="btn btn-outline-success btn-icon"
+                                           data-bs-toggle="tooltip" 
+                                           title="Registrar nuevo aprendiz">
+                                            <i class="bi bi-person-plus-fill"></i>
+                                        </a>
+                                        <span class="custom-tooltip">Registrar nuevo aprendiz</span>
+                                    </div>
+                                    
+                                    <!-- Ver lista completa (TOTAL) -->
+                                    <div class="tooltip-container">
+                                        <a href="{% url 'inscripciones:lista_aprendices' %}" 
+                                           class="btn btn-outline-primary btn-icon"
+                                           data-bs-toggle="tooltip" 
+                                           title="Ver lista completa">
+                                            <i class="bi bi-list-ul"></i>
+                                        </a>
+                                        <span class="custom-tooltip">Ver lista completa</span>
+                                    </div>
+                                    
+                                    <!-- Copiar enlace (TOTAL) -->
+                                    <div class="tooltip-container">
+                                        <button class="btn btn-outline-secondary btn-icon"
+                                                onclick="copiarEnlaceGeneral()"
+                                                data-bs-toggle="tooltip" 
+                                                title="Copiar enlace general">
+                                            <i class="bi bi-link-45deg"></i>
+                                        </button>
+                                        <span class="custom-tooltip">Copiar enlace general</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <h2 class="mb-4 fw-bold text-primary">📄 Documentos Adjuntos - Ficha #{{ ficha.id }}</h2>
+
+    <!-- Recuadros de documentos -->
+    <div class="row g-4 mb-5">
+        <!-- Word -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-start border-5 border-primary rounded-3">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center p-4">
+                    <!-- Icono principal con tooltip personalizado -->
+                    <div class="tooltip-container">
+                        <i class="bi bi-file-earmark-word fs-1 text-primary mb-3 tooltip-icon"></i>
+                        <span class="custom-tooltip">Documento Word - Ficha editable</span>
+                    </div>
+                    
+                    <h5 class="card-title fw-bold mb-2">Documento Word</h5>
+                    <p class="text-muted small text-center mb-3">Ficha de caracterización editable</p>
+                    
+                    {% if ficha.archivo_word and ficha.archivo_word.url %}
+                        <div class="d-flex flex-column gap-2 w-100">
+                            <div class="d-flex gap-2">
+                                <!-- Botón VER con tooltip personalizado -->
+                                <div class="tooltip-container">
+                                    <a href="{{ ficha.archivo_word.url }}" 
+                                       target="_blank" 
+                                       rel="noopener noreferrer"
+                                       class="btn btn-outline-primary btn-sm flex-grow-1 tooltip-btn">
+                                        <i class="bi bi-eye"></i> 
+                                    </a>
+                                    <span class="custom-tooltip">Ver documento Word</span>
+                                </div>
+                                
+                                <!-- Botón DESCARGAR con tooltip personalizado -->
+                                <div class="tooltip-container">
+                                    <a href="{{ ficha.archivo_word.url }}" download
+                                    class="btn btn-outline-primary btn-sm flex-grow-1 tooltip-btn">
+                                        <i class="bi bi-download"></i> 
+                                    </a>
+                                    <span class="custom-tooltip">Descargar documento Word</span>
+                                </div>
+
+                                <!-- BOTÓN SUBIR AÑADIDO -->
+                                <div class="tooltip-container">
+                                    <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 tooltip-btn upload-btn"
+                                            onclick="toggleUploadForm('word')">
+                                        <i class="bi bi-cloud-upload"></i> 
+                                    </button>
+                                    <span class="custom-tooltip">Subir o reemplazar documento Word</span>
+                                </div>
+                            </div>
+                            
+                            <!-- FORMULARIO PARA SUBIR WORD -->
+                            <div id="wordUploadForm" class="upload-form">
+                                <form method="post" action="{% url 'solicitudes:subir_documento' ficha.id %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="tipo_documento" value="word">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Seleccionar archivo Word:</label>
+                                        <input type="file" name="archivo" class="form-control form-control-sm" accept=".docx,.doc" required>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                            <i class="bi bi-check-lg"></i> Subir
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUploadForm('word')">
+                                            <i class="bi bi-x"></i> Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <small class="text-muted text-center">{{ ficha.archivo_word.name }}</small>
+                        </div>
+                    {% else %}
+                        <div class="text-center">
+                            <span class="badge bg-warning text-dark w-100 py-2 mb-2">Word no generado</span>
+                            <small class="text-muted">Esta ficha no tiene documento Word asociado</small>
+                            <div class="mt-2">
+                                <!-- Botón para subir Word cuando no existe -->
+                                <button type="button" class="btn btn-outline-warning btn-sm upload-btn"
+                                        onclick="toggleUploadForm('word')">
+                                    <i class="bi bi-cloud-upload me-1"></i> Subir Word
+                                </button>
+                                
+                                <!-- FORMULARIO PARA SUBIR WORD -->
+                                <div id="wordUploadForm" class="upload-form">
+                                    <form method="post" action="{% url 'solicitudes:subir_documento' ficha.id %}" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="tipo_documento" value="word">
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold">Seleccionar archivo Word:</label>
+                                            <input type="file" name="archivo" class="form-control form-control-sm" accept=".docx,.doc" required>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                                <i class="bi bi-check-lg"></i> Subir
+                                            </button>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUploadForm('word')">
+                                                <i class="bi bi-x"></i> Cancelar
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                
+                                <div class="mt-2">
+                                    <a href="{% url 'oferta:crear_oferta' %}" class="btn btn-sm btn-outline-secondary">
+                                        Crear nueva oferta
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-start border-5 border-danger rounded-3">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center p-4">
+                    <i class="bi bi-file-earmark-pdf fs-1 text-danger mb-3"></i>
+                    <h5 class="card-title fw-bold mb-2">Documento PDF</h5>
+                    <p class="text-muted small text-center mb-3">Versión oficial firmada</p>
+                    
+                    {% if ficha.archivo_pdf and ficha.archivo_pdf.url %}
+                        <div class="d-flex flex-column gap-2 w-100">
+                            <div class="d-flex gap-2">
+                                <!-- Botón VER -->
+                                <a href="{{ ficha.archivo_pdf.url }}" target="_blank" 
+                                   class="btn btn-outline-danger btn-sm flex-grow-1">
+                                    <i class="bi bi-eye"></i> 
+                                </a>
+                                
+                                <!-- BOTÓN SUBIR AÑADIDO -->
+                                <button type="button" class="btn btn-outline-warning btn-sm flex-grow-1 upload-btn"
+                                        onclick="toggleUploadForm('pdf')">
+                                    <i class="bi bi-cloud-upload"></i> 
+                                </button>
+                            </div>
+                            
+                            <!-- FORMULARIO PARA SUBIR PDF -->
+                            <div id="pdfUploadForm" class="upload-form">
+                                <form method="post" action="{% url 'solicitudes:subir_documento' ficha.id %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="tipo_documento" value="pdf">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Seleccionar archivo PDF:</label>
+                                        <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf" required>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                            <i class="bi bi-check-lg"></i> Subir
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUploadForm('pdf')">
+                                            <i class="bi bi-x"></i> Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <small class="text-muted text-center">{{ ficha.archivo_pdf.name }}</small>
+                        </div>
+                    {% else %}
+                        <div class="text-center">
+                            <span class="badge bg-light text-dark w-100 py-2 mb-2">No disponible</span>
+                            <!-- BOTÓN SUBIR AÑADIDO -->
+                            <button type="button" class="btn btn-outline-warning btn-sm mt-2 upload-btn"
+                                    onclick="toggleUploadForm('pdf')">
+                                <i class="bi bi-cloud-upload me-1"></i> Subir PDF
+                            </button>
+                            
+                            <!-- FORMULARIO PARA SUBIR PDF -->
+                            <div id="pdfUploadForm" class="upload-form">
+                                <form method="post" action="{% url 'solicitudes:subir_documento' ficha.id %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="tipo_documento" value="pdf">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Seleccionar archivo PDF:</label>
+                                        <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf" required>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                            <i class="bi bi-check-lg"></i> Subir
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUploadForm('pdf')">
+                                            <i class="bi bi-x"></i> Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Excel -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-start border-5 border-success rounded-3">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center p-4">
+                    <i class="bi bi-file-earmark-excel fs-1 text-success mb-3"></i>
+                    <h5 class="card-title fw-bold mb-2">Hoja de Cálculo</h5>
+                    <p class="text-muted small text-center mb-3">Listado de participantes</p>
+                    
+                    <div class="text-center">
+                        <span class="badge bg-light text-dark w-100 py-2 mb-2">No disponible</span>
+                        <!-- BOTÓN SUBIR AÑADIDO -->
+                        <button type="button" class="btn btn-outline-warning btn-sm mt-2 upload-btn"
+                                onclick="toggleUploadForm('excel')">
+                            <i class="bi bi-cloud-upload me-1"></i> Subir Excel
+                        </button>
+                        
+                        <!-- FORMULARIO PARA SUBIR EXCEL -->
+                        <div id="excelUploadForm" class="upload-form">
+                            <form method="post" action="{% url 'solicitudes:subir_documento' ficha.id %}" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="tipo_documento" value="excel">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Seleccionar archivo Excel:</label>
+                                    <input type="file" name="archivo" class="form-control form-control-sm" accept=".xlsx,.xls" required>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                        <i class="bi bi-check-lg"></i> Subir
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUploadForm('excel')">
+                                        <i class="bi bi-x"></i> Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="d-flex justify-content-between mt-4">
+        <!-- Lado izquierdo: Volver a consultar -->
+        <a href="{% url 'solicitudes:consultar_solicitudes' %}" 
+           class="btn btn-secondary px-4">
+            <i class="bi bi-arrow-left me-1"></i> Volver a consultar
+        </a>
+        
+        <!-- Lado derecho: Botones -->
+        <div>
+            {% if not ficha.archivo_word %}
+            <a href="{% url 'oferta:crear_oferta' %}" class="btn btn-primary px-4 me-2">
+                <i class="bi bi-plus-circle me-1"></i> Crear Nueva Oferta
+            </a>
+            {% endif %}
+            
+            <!-- Botón ENVIAR -->
+            <button class="btn btn-success px-4">
+                <i class="bi bi-send-check me-1"></i> Enviar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript para mostrar/ocultar formularios -->
+<script>
+function toggleUploadForm(tipo) {
+    const form = document.getElementById(`${tipo}UploadForm`);
+    if (form) {
+        // Ocultar todos los formularios primero
+        document.querySelectorAll('.upload-form').forEach(f => {
+            f.style.display = 'none';
+        });
+        // Mostrar/ocultar el formulario específico
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+// Inicializar todos los formularios como ocultos
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.upload-form').forEach(form => {
+        form.style.display = 'none';
+    });
+});
+</script>
+
+<!-- ✅ CORREGIDO: JavaScript para copiar enlaces con URL correcta -->
+<script>
+// Función para copiar enlace de caracterización específica
+function copiarEnlaceCaracterizacion(nombreCaracterizacion) {
+    // ✅ URL CORREGIDA - usa la URL real de tu configuración
+    const baseUrl = "{% url 'inscripciones:formulario_aprendiz' %}";
+    
+    // Codificar el nombre de la caracterización para URL
+    const caracterizacionCodificada = encodeURIComponent(nombreCaracterizacion);
+    
+    // Crear la URL completa con parámetro
+    const urlCompleta = `${baseUrl}?caracterizacion=${caracterizacionCodificada}`;
+    
+    console.log('Enlace generado:', urlCompleta);
+    
+    // Copiar al portapapeles
+    navigator.clipboard.writeText(urlCompleta)
+        .then(() => {
+            showNotification('✅ Enlace copiado al portapapeles', 'success');
+        })
+        .catch(err => {
+            console.error('Error al copiar: ', err);
+            // Fallback para navegadores antiguos
+            const textArea = document.createElement('textarea');
+            textArea.value = urlCompleta;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showNotification('✅ Enlace copiado al portapapeles', 'success');
+        });
+}
+
+// Función para copiar enlace general
+function copiarEnlaceGeneral() {
+    // ✅ URL CORREGIDA
+    const urlGeneral = "{% url 'inscripciones:formulario_aprendiz' %}";
+    
+    navigator.clipboard.writeText(urlGeneral)
+        .then(() => {
+            showNotification('✅ Enlace general copiado al portapapeles', 'success');
+        })
+        .catch(err => {
+            console.error('Error al copiar: ', err);
+            const textArea = document.createElement('textarea');
+            textArea.value = urlGeneral;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showNotification('✅ Enlace general copiado al portapapeles', 'success');
+        });
+}
+
+// Función para compartir resumen
+function compartirResumen() {
+    const urlResumen = window.location.href;
+    
+    navigator.clipboard.writeText(urlResumen)
+        .then(() => {
+            showNotification('✅ Enlace del resumen copiado al portapapeles', 'success');
+        })
+        .catch(err => {
+            console.error('Error al copiar: ', err);
+            const textArea = document.createElement('textarea');
+            textArea.value = urlResumen;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showNotification('✅ Enlace del resumen copiado al portapapeles', 'success');
+        });
+}
+
+// Función para mostrar notificaciones
+function showNotification(message, type = 'info') {
+    // Crear elemento de notificación
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show alert-notification`;
+    
+    notification.innerHTML = `
+        <div class="d-flex align-items-center">
+            <span class="flex-grow-1">${message}</span>
+            <button type="button" class="btn-close ms-2" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Insertar al inicio del contenido
+    const alertContainer = document.getElementById('alert-container');
+    if (alertContainer) {
+        alertContainer.appendChild(notification);
+    } else {
+        // Fallback
+        document.body.insertBefore(notification, document.body.firstChild);
+    }
+    
+    // Auto-eliminar después de 3 segundos
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 3000);
+}
+</script>
+{% endblock %}

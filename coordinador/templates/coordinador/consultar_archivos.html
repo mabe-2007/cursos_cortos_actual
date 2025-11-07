@@ -1,0 +1,155 @@
+<!-- templates/coordinador/consultarco.html -->
+{% extends "layoutcoordinador.html" %}{% load static %}
+
+{% block title %}Consultar Fichas de Caracterización{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>📂 Explorador de Media + Previsualización</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        h1, h2 { color: #2c3e50; }
+        .botones { margin: 30px 0; display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            min-width: 200px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .btn:hover { background: #2980b9; transform: translateY(-2px); }
+        .btn.active { background: #e74c3c; }
+        .contenido { margin-top: 40px; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        a { color: #3498db; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .archivo-icon { font-size: 1.5em; margin-right: 8px; }
+        .folder-icon { font-size: 1.5em; margin-right: 8px; color: #e67e22; }
+        .preview-container { margin-top: 30px; padding: 20px; background: #fafafa; border-radius: 8px; }
+        .preview-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .preview-table th, .preview-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .preview-table th { background-color: #ecf0f1; }
+        img.preview-image { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; margin-top: 20px; }
+        iframe.preview-pdf { width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; margin-top: 20px; }
+        pre { background: #2c3e50; color: #fff; padding: 20px; border-radius: 8px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>📂 Explorador de Archivos + Previsualización</h1>
+
+    <!-- BOTONES -->
+    <div class="botones">
+        {% for elem in elementos %}
+            <a href="?ver={{ elem.nombre }}" class="btn {% if seleccionado == elem.nombre %}active{% endif %}"
+               style="
+                   {% if elem.tipo_icono == 'excel' %}background-color: #27ae60;{% endif %}
+                   {% if elem.tipo_icono == 'pdf' %}background-color: #e74c3c;{% endif %}
+                   {% if elem.tipo_icono == 'imagen' %}background-color: #f39c12;{% endif %}
+                   {% if elem.tipo_icono == 'carpeta' %}background-color: #e67e22;{% endif %}
+               "
+            >
+                {% if elem.tipo_icono == 'carpeta' %}
+                    <span class="folder-icon">📁</span>
+                {% elif elem.tipo_icono == 'excel' %}
+                    <span class="archivo-icon" style="color: #27ae60;">📊</span>
+                {% elif elem.tipo_icono == 'pdf' %}
+                    <span class="archivo-icon" style="color: #e74c3c;">📕</span>
+                {% elif elem.tipo_icono == 'imagen' %}
+                    <span class="archivo-icon" style="color: #f39c12;">🖼</span>
+                {% else %}
+                    <span class="archivo-icon">📄</span>
+                {% endif %}
+                {{ elem.nombre }}
+            </a>
+        {% empty %}
+            <p>No hay elementos en la carpeta media.</p>
+        {% endfor %}
+    </div>
+
+    <!-- CONTENIDO SELECCIONADO -->
+    {% if contenido_seleccionado %}
+        <div class="contenido">
+            <h2>
+                {% if contenido_seleccionado.tipo_contenido == 'carpeta' %}
+                    📁 Contenido de: <strong>{{ contenido_seleccionado.nombre }}</strong>
+                {% else %}
+                    📄 Archivo: <strong>{{ contenido_seleccionado.nombre }}</strong>
+                {% endif %}
+            </h2>
+
+            {% if contenido_seleccionado.tipo_contenido == 'carpeta' %}
+                {% if contenido_seleccionado.archivos %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>📄 Archivo</th>
+                                <th>🔍 Previsualizar</th>
+                                <th>📥 Descargar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for archivo in contenido_seleccionado.archivos %}
+                            <tr>
+                                <td>{{ archivo.nombre }}</td>
+                                <td>
+                                    {% if archivo.tipo == 'imagen' %}
+                                        <a href="{{ archivo.url }}" target="_blank" class="btn" style="background:#f39c12; padding:6px 12px; font-size:0.8em;">👁 Ver</a>
+                                    {% elif archivo.tipo == 'pdf' %}
+                                        <a href="{{ archivo.url }}" target="_blank" class="btn" style="background:#e74c3c; padding:6px 12px; font-size:0.8em;">👁 Ver</a>
+                                    {% elif archivo.tipo == 'excel' %}
+                                        <a href="{{ archivo.url }}" target="_blank" class="btn" style="background:#27ae60; padding:6px 12px; font-size:0.8em;">👁 Ver</a>
+                                    {% elif archivo.tipo in 'csv txt' %}
+                                        <a href="?ver={{ archivo.ruta }}" class="btn" style="background:#9b59b6; padding:6px 12px; font-size:0.8em;">👁 Ver</a>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ archivo.url }}" target="_blank" class="btn" style="background:#3498db; padding:6px 12px; font-size:0.8em;">📥 Descargar</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Esta carpeta está vacía.</p>
+                {% endif %}
+            {% else %}
+                <!-- PREVISUALIZACIÓN DE ARCHIVO -->
+                <div class="preview-container">
+                    {% if contenido_seleccionado.extension == 'pdf' %}
+                        <h3>🔍 Previsualización (PDF):</h3>
+                        <iframe class="preview-pdf" src="{{ contenido_seleccionado.url }}" frameborder="0"></iframe>
+                    {% elif contenido_seleccionado.extension in 'jpg jpeg png gif' %}
+                        <h3>🔍 Previsualización (Imagen):</h3>
+                        <img class="preview-image" src="{{ contenido_seleccionado.url }}" alt="{{ contenido_seleccionado.nombre }}">
+                    {% elif contenido_seleccionado.preview %}
+                        <h3>🔍 Previsualización:</h3>
+                        {{ contenido_seleccionado.preview }}
+                    {% else %}
+                        <p>Este tipo de archivo no se puede previsualizar.</p>
+                    {% endif %}
+                </div>
+
+                <!-- BOTÓN DE DESCARGA -->
+                <p style="margin-top: 20px;">
+                    <a href="{{ contenido_seleccionado.url }}" target="_blank" class="btn" style="background:#27ae60; padding:15px 30px; display:inline-block;">
+                        📥 Descargar {{ contenido_seleccionado.nombre }}
+                    </a>
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+</body>
+</html>
+{% endblock %}

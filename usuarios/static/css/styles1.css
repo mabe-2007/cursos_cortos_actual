@@ -1,0 +1,154 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background-color: #30e157;
+  color: white;
+  text-align: center;
+  padding: 10px;
+  font-size: 0.9rem;
+}
+
+.topbar__link {
+  color: #e0e0e0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.topbar__link:hover {
+  text-decoration: underline;
+}
+
+.login {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login__card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 40px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.login__icon {
+  font-size: 48px;
+  color:#30e157;
+  margin-bottom: 24px;
+}
+
+.login__title {
+  color: #333;
+  font-size: 2rem;
+  margin-bottom: 30px;
+  font-weight: 600;
+}
+
+.form-group {
+  display: flex;
+  align-items: center;
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.form-group__icon {
+  color: #888;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.form-group__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  background: transparent;
+  color: #333;
+}
+
+.password-toggle {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.login__forgot a {
+  color: #30e157;
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  display: block;
+}
+
+.login__forgot a:hover {
+  text-decoration: underline;
+}
+
+.login__button {
+  background-color: #30e157;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 20px;
+  cursor: pointer;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.login__button:hover {
+  background-color: #30e157;
+}
+
+.error-message {
+  background-color: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.error-message i {
+  margin-right: 6px;
+}
+
+@media (max-width: 480px) {
+  .login__card {
+    padding: 30px 20px;
+  }
+
+  .login__title {
+    font-size: 1.8rem;
+  }
+
+  .topbar {
+    font-size: 0.85rem;
+    padding: 8px;
+  }
+}

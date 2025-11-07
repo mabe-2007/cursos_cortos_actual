@@ -1,0 +1,157 @@
+<!-- inscripciones/templates/lista_aprendices.html -->
+{% extends 'layout.html' %}
+
+{% block title %}Lista de Aprendices Registrados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">👥 Lista Completa de Aprendices Registrados</h4>
+            <span class="badge bg-light text-primary fs-6">{{ aprendices.count }} registros</span>
+        </div>
+        <div class="card-body">
+            
+            <!-- Estadísticas rápidas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5 class="text-primary">{{ aprendices.count }}</h5>
+                            <small class="text-muted">Total Registrados</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5 class="text-success">{{ aprendices.count }}</h5>
+                            <small class="text-muted">Activos</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5 class="text-info">{{ caracterizaciones_count }}</h5>
+                            <small class="text-muted">Tipos de Población</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5 class="text-warning">{{ ultima_semana }}</h5>
+                            <small class="text-muted">Última semana</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de aprendices -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Nombre Completo</th>
+                            <th>Identificación</th>
+                            <th>Teléfono</th>
+                            <th>Correo</th>
+                            <th>Tipo de Población</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for aprendiz in aprendices %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <strong>{{ aprendiz.nombre }} {{ aprendiz.apellido }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ aprendiz.tipo_identificacion }}</span>
+                                {{ aprendiz.numero_identificacion }}
+                            </td>
+                            <td>
+                                {% if aprendiz.telefono %}
+                                    {{ aprendiz.telefono }}
+                                {% else %}
+                                    <span class="text-muted">No registrado</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ aprendiz.correo }}</td>
+                            <td>
+                                {% if aprendiz.id_caracterizacion %}
+                                    <span class="badge bg-info">{{ aprendiz.id_caracterizacion.nombre }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Sin asignar</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ aprendiz.fecha|date:"d/m/Y H:i" }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if aprendiz.pdf %}
+                                    <a href="{{ aprendiz.pdf.url }}" 
+                                       target="_blank" 
+                                       class="btn btn-outline-primary"
+                                       title="Ver PDF">
+                                        <i class="bi bi-file-pdf"></i>
+                                    </a>
+                                    {% endif %}
+                                    <button class="btn btn-outline-info" 
+                                            title="Ver detalles"
+                                            onclick="verDetalle({{ aprendiz.id }})">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="bi bi-person-x fs-1"></i>
+                                    <p class="mt-2">No hay aprendices registrados aún</p>
+                                    <a href="{% url 'inscripciones:formulario_aprendiz' %}" 
+                                       class="btn btn-primary mt-2">
+                                        Registrar Primer Aprendiz
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Enlaces de navegación -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'inscripciones:resumen_aprendices' %}" 
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-graph-up me-1"></i>
+                    Ver Resumen Estadístico
+                </a>
+                
+                <a href="{% url 'inscripciones:formulario_aprendiz' %}" 
+                   class="btn btn-success">
+                    <i class="bi bi-person-plus-fill me-1"></i>
+                    Registrar Nuevo Aprendiz
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script para ver detalles -->
+<script>
+function verDetalle(id) {
+    // Aquí puedes implementar un modal para ver detalles completos
+    alert('Detalles del aprendiz con ID: ' + id);
+    // Opcional: hacer una petición AJAX para cargar detalles
+}
+</script>
+{% endblock %}

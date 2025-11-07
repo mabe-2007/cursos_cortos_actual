@@ -1,0 +1,104 @@
+<!-- templates/reportes/consultar_solicitudes.html -->
+{% extends 'layoutfuncionario.html' %}
+{% load static %}
+
+{% block title %}Consultar Fichas de Caracterización{% endblock %}
+
+{% block content %}
+<div class="consultar-container">
+    <h2>Consultar Fichas de Caracterización</h2>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Programa y Instructor</th> <!-- ✅ Actualizado para reflejar instructor -->
+                <th>Estado</th>
+                <th>Fecha Inicio</th>
+                <th>Observación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ficha in fichas %}
+            <tr>
+                <!-- PROGRAMA + INSTRUCTOR en una sola celda -->
+                <td>
+                    <div class="programa-info">
+                        <strong>{{ ficha.nombre_programa }}</strong>
+                    </div>
+                    {% if ficha.instructor %}
+                        <div class="instructor-info">
+                            <i class="bi bi-person-check"></i>
+                            {{ ficha.instructor.get_full_name|default:ficha.instructor.username }}
+                            {% if ficha.instructor.numero_identificacion %}
+                                ({{ ficha.instructor.numero_identificacion }})
+                            {% endif %}
+                            {% if ficha.instructor.area %}
+                                - {{ ficha.instructor.area }}
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="instructor-info text-muted">
+                            <em>Sin instructor asignado</em>
+                        </div>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="badge 
+                        {% if ficha.estado == 'aprobado' %}bg-success
+                        {% elif ficha.estado == 'pendiente' %}bg-warning text-dark
+                        {% elif ficha.estado == 'rechazado' %}bg-danger
+                        {% elif ficha.estado == 'en_revision' %}bg-info text-dark
+                        {% elif ficha.estado == 'finalizado' %}bg-secondary
+                        {% else %}bg-light text-dark
+                        {% endif %}">
+                        {{ ficha.estado|capfirst }}
+                    </span>
+                </td>
+                <td>{{ ficha.fecha_inicio }}</td>
+                <td>{{ ficha.observacion|truncatewords:5|default:"Sin observación" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">No se encontraron fichas de caracterización.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <style>
+        .consultar-container {
+            padding: 20px;
+        }
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .badge {
+            font-size: 0.85em;
+        }
+        table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .programa-info {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .instructor-info { /* ✅ Renombrado de responsable-info a instructor-info */
+            font-size: 0.85em;
+            color: #555;
+            margin-top: 0.25rem;
+        }
+        .instructor-info i {
+            color: #28a745; /* Verde suave para diferenciar del icono de persona normal */
+            margin-right: 0.25rem;
+        }
+    </style>
+</div>
+{% endblock %}

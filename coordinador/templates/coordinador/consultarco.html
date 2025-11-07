@@ -1,0 +1,226 @@
+<!-- templates/coordinador/consultarco.html -->
+{% extends "layoutcoordinador.html" %}{% load static %}
+
+{% block title %}Consultar Fichas de Caracterización{% endblock %}
+
+{% block content %}
+<div class="consultar-container">
+    <h2>Consultar Fichas de Caracterización</h2>
+
+    <!-- Mostrar mensajes flash -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Programa y Responsable</th>
+                <th>Instructor</th>
+                <th>Estado</th>
+                <th>Fecha Inicio</th>
+                <th>Observación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ficha in fichas %}
+            <tr>
+                <!-- PROGRAMA -->
+                <td>
+                    <div class="programa-info">
+                        <strong>{{ ficha.nombre_programa }}</strong>
+                    </div>
+                </td>
+
+                <!-- INSTRUCTOR -->
+                <td>
+                    {% if ficha.instructor %}
+                        <div class="instructor-info">
+                            <i class="bi bi-person-check"></i>
+                            {{ ficha.instructor.get_full_name|default:ficha.instructor.username }}
+                            {% if ficha.instructor.numero_identificacion %}
+                                ({{ ficha.instructor.numero_identificacion }})
+                            {% endif %}
+                            {% if ficha.instructor.area %}
+                                - {{ ficha.instructor.area }}
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="instructor-info text-muted">
+                            <em>Sin instructor asignado</em>
+                        </div>
+                    {% endif %}
+                </td>
+
+                <!-- ESTADO -->
+                <td>
+                    <span class="badge 
+                        {% if ficha.estado == 'aprobado' %}bg-success
+                        {% elif ficha.estado == 'pendiente' %}bg-warning text-dark
+                        {% elif ficha.estado == 'rechazado' %}bg-danger
+                        {% elif ficha.estado == 'en_revision' %}bg-info text-dark
+                        {% elif ficha.estado == 'finalizado' %}bg-secondary
+                        {% else %}bg-light text-dark
+                        {% endif %}">
+                        {{ ficha.estado|capfirst }}
+                    </span>
+                </td>
+
+                <!-- FECHA INICIO -->
+                <td>{{ ficha.fecha_inicio|date:"d/m/Y" }}</td>
+
+                <!-- OBSERVACIÓN -->
+                <td>
+                    {% if ficha.estado_coordinador and ficha.estado_coordinador.observacion_rechazo %}
+                        <div class="observacion-rechazo bg-light p-2 rounded">
+                            {{ ficha.estado_coordinador.observacion_rechazo|truncatewords:5 }}
+                            {% if ficha.estado_coordinador.observacion_rechazo|length > 100 %}
+                                <a href="#" class="text-primary" data-bs-toggle="tooltip" title="{{ ficha.estado_coordinador.observacion_rechazo }}">[Ver más]</a>
+                            {% endif %}
+                        </div>
+                        {% if ficha.archivo_rechazo %}
+                            <div class="mt-2">
+                                <a href="{{ ficha.archivo_rechazo.url }}" 
+                                   class="btn btn-sm btn-outline-primary" 
+                                   target="_blank" 
+                                   title="Descargar archivo adjunto">
+                                    <i class="bi bi-download"></i> Descargar Archivo
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        {{ ficha.observacion|truncatewords:5|default:"Sin observación" }}
+                    {% endif %}
+                </td>
+
+                <!-- ACCIONES -->
+                <td>
+                    {% if ficha.estado == "pendiente" or ficha.estado == "en_revision" %}
+                        <div class="d-flex flex-column gap-2">
+                            <!-- Botón Aprobar -->
+                            <form method="POST" action="{% url 'coordinador:cambiar_estado_ficha' ficha.id 'aprobado' %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success" title="Aprobar ficha">
+                                    <i class="bi bi-check-circle"></i> Aprobar
+                                </button>
+                            </form>
+
+                            <!-- Botón Rechazar: muestra formulario inline solo con archivo -->
+                            <button type="button" class="btn btn-sm btn-danger toggle-rechazo" data-ficha-id="{{ ficha.id }}">
+                                <i class="bi bi-x-circle"></i> Rechazar
+                            </button>
+
+                            <!-- Formulario de rechazo (solo archivo) -->
+                            <div class="rechazo-form mt-2" id="rechazo-form-{{ ficha.id }}" style="display:none;">
+                                <form method="POST" action="{% url 'coordinador:cambiar_estado_ficha' ficha.id 'rechazado' %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="mb-2">
+                                        <label class="form-label fw-bold">📎 Adjuntar Archivo de Rechazo (Opcional)</label>
+                                        <input 
+                                            class="form-control form-control-sm" 
+                                            type="file" 
+                                            name="archivo_rechazo" 
+                                            accept=".pdf,.doc,.docx,.jpg,.png"
+                                        >
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-check-circle"></i> Confirmar Rechazo
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-secondary cancelar-rechazo" data-ficha-id="{{ ficha.id }}">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <em class="text-muted">—</em>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted">No se encontraron fichas de caracterización.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .consultar-container {
+        padding: 20px;
+    }
+    .badge {
+        font-size: 0.85em;
+    }
+    table {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .programa-info {
+        font-size: 0.9em;
+        color: #666;
+    }
+    .instructor-info {
+        font-size: 0.9em;
+    }
+    .observacion-rechazo {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        font-size: 0.9em;
+    }
+
+    /* Estilos para el formulario inline de rechazo */
+    .rechazo-form {
+        background-color: #fff8f8;
+        border: 1px solid #f0c0c0;
+        border-radius: 6px;
+        padding: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .rechazo-form label {
+        margin-bottom: 0.3rem;
+        font-size: 0.875em;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+        new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Mostrar formulario de rechazo
+    document.querySelectorAll('.toggle-rechazo').forEach(button => {
+        button.addEventListener('click', function() {
+            const fichaId = this.dataset.fichaId;
+            const formDiv = document.getElementById('rechazo-form-' + fichaId);
+            formDiv.style.display = 'block';
+            this.style.display = 'none';
+        });
+    });
+
+    // Cancelar rechazo
+    document.querySelectorAll('.cancelar-rechazo').forEach(button => {
+        button.addEventListener('click', function() {
+            const fichaId = this.dataset.fichaId;
+            const formDiv = document.getElementById('rechazo-form-' + fichaId);
+            const rechazarBtn = document.querySelector(`.toggle-rechazo[data-ficha-id="${fichaId}"]`);
+            formDiv.style.display = 'none';
+            rechazarBtn.style.display = 'inline-block';
+        });
+    });
+});
+</script>
+{% endblock %}

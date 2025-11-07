@@ -1,0 +1,1219 @@
+/* ===== Reset básico ===== */
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+    background-color: #119c50;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar a {
+    color: #ecf0f1;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.navbar a:hover {
+    color: #1abc9c;
+}
+
+/* ===== Contenedor principal ===== */
+.container {
+    margin: 20px auto;
+    padding: 20px;
+    max-width: 1000px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Títulos ===== */
+h1, h2, h3 {
+    color: #2c3e50;
+    margin-top: 0;
+}
+
+/* ===== Botones ===== */
+button, .btn {
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover, .btn:hover {
+    background-color: #16a085;
+}
+
+/* ===== Tablas ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+table th {
+    background-color: #2c3e50;
+    color: #fff;
+}
+
+table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.botones-tipo {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin: 40px 0;
+}
+
+.btn-tipo {
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
+    transition: transform 0.2s ease;
+}
+
+.btn-tipo:hover {
+    transform: scale(1.05);
+}
+
+/* Icono circular */
+.icono-circular {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.icono-circular img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+/* Colores específicos */
+.btn-tipo.regular .icono-circular {
+    background-color: #FF6B00; /* Naranja */
+}
+
+.btn-tipo.campesena .icono-circular {
+    background-color: #4CAF50; /* Verde */
+}
+
+/* Formulario */
+.formulario-contenido {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #f9f9f9;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+.btn-submit {
+    background-color: #1976D2;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.btn-submit:hover {
+    background-color: #1565C0;
+}
+.botones-tipo {
+    display: flex;
+    justify-content: center;
+    gap: 40px; /* Espacio entre botones */
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.btn-tipo {
+    text-align: center;
+    padding: 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    background: none;
+    outline: none;
+}
+
+.btn-tipo:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Estilo del círculo con icono */
+.icono-circular {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin: 0 auto; /* Centra horizontalmente */
+}
+
+.icono {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Llena el círculo sin dejar huecos */
+    border-radius: 50%; /* Redondea la imagen */
+}
+
+/* Colores según tipo */
+.regular .icono-circular {
+    background-color: #f0f0f0; /* Gris claro */
+}
+
+.campesena .icono-circular {
+    background-color: #4CAF50; /* Verde */
+}
+
+/* Texto debajo del icono */
+.btn-tipo span {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+/* Layout grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px; /* Más compacto */
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #333;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 6px 8px; /* Más pequeño */
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 14px;
+    height: 34px; /* Altura reducida */
+    transition: all 0.2s ease;
+}
+
+/* Efecto focus: box-shadow verde */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2); /* ✅ Sombra verde */
+}
+/* Contenedor principal */
+.seccion-seleccion {
+    text-align: center;
+    margin: 40px auto;
+    max-width: 800px;
+    padding: 0 15px;
+}
+
+/* Título "Selecciona el tipo de oferta" */
+.seccion-seleccion h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    letter-spacing: -0.5px;
+}
+
+/* Botones tipo oferta */
+.botones-tipo {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin: 30px 0;
+    flex-wrap: wrap; /* Responsivo en móviles */
+}
+
+.btn-tipo {
+    padding: 24px 20px;
+    font-size: 1.25em;
+    font-weight: bold;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+    width: 190px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    color: #333; /* Color del texto (incluye el span) */
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.btn-tipo:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    background: #fff;
+}
+
+/* Estilo específico para el <span> dentro del botón */
+.btn-tipo span {
+    font-size: 1.15em;
+    font-weight: 700;
+    margin-top: 4px;
+    display: block;
+}
+
+/* Icono circular con fondo verde */
+.icono-circular {
+    width: 80px;
+    height: 80px;
+    background: #4CAF50;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.icono-circular:hover {
+    background: #388E3C;
+}
+
+.icono {
+    width: 36px;
+    height: auto; /* Mejor que fijar altura si el ícono no es cuadrado */
+   
+}
+
+/* Acciones del formulario */
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-submit {
+    background-color: #4CAF50; /* ✅ Verde principal */
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-submit:hover {
+    background-color: #388E3C;
+}
+
+.btn-volver {
+    background-color: #6c757d;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+
+.btn-volver:hover {
+    background-color: #5a6268;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-contenido {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal h3 {
+    margin-top: 0;
+    color: #333;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#busqueda-programa {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Tabla en modal */
+.tabla-modal {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.tabla-modal th, .tabla-modal td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabla-modal th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+    color: #333;
+    font-size: 14px;
+}
+
+/* Botón seleccionar en modal */
+.btn-seleccionar {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s;
+}
+
+.btn-seleccionar:hover {
+    background-color: #0056b3;
+}
+
+/* Botón cerrar modal */
+.btn-cerrar-modal {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: background-color 0.2s;
+}
+
+.btn-cerrar-modal:hover {
+    background-color: #5a6268;
+}
+/* Estilos dias de formacion */
+
+/* Estilo para mensajes  -------------------*/
+.alert {
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    border: 1px solid transparent;
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+    position: relative;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border-color: #bee5eb;
+}
+
+/* Enlace dentro del mensaje */
+.alert a {
+    font-weight: bold;
+    color: #004085;
+    text-decoration: underline;
+}
+
+.alert a:hover {
+    color: #002b54;
+}
+
+/* Animación suave (opcional) */
+.notification-slide {
+    animation: slideDown 0.4s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estilo para campos de solo lectura */
+.valor-lectura {
+    margin: 0;
+    padding: 10px;
+    background-color: #f0f8ff;
+    border: 1px solid #bee1ff;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #0056b3;
+    word-break: break-all;
+}
+/* --- MODAL reportes--- */
+
+/* --- BOTÓN PRINCIPAL --- */
+.btn {
+    padding: 14px 28px;
+    font-size: 16px;
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 20px 0;
+    display: inline-block;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.btn:hover {
+    background-color:#1abc9c;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transform: translateY(-3px);
+}
+
+/* --- BOTÓN OUTLINE (VOLVER) --- */
+.btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* --- ESTILO DEL MODAL --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.modal-contenido {
+    background-color: #ffffff;
+    margin: 8% auto;
+    padding: 45px;
+    border-radius: 18px;
+    width: 92%;
+    max-width: 600px;
+    text-align: left;
+    position: relative;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    animation: fadeInUp 0.5s ease;
+}
+
+.cerrar {
+    color: #aaa;
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+    line-height: 1;
+}
+
+.cerrar:hover,
+.cerrar:focus {
+    color: #333;
+    transform: rotate(90deg);
+}
+
+/* --- ETIQUETAS Y CAMPOS DE FORMULARIO --- */
+.modal-contenido label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2c3e50;
+    display: block;
+    font-size: 15px;
+    margin-top: 15px;
+}
+
+.modal-contenido .form-control,
+.modal-contenido .form-select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+.modal-contenido .form-control:focus,
+.modal-contenido .form-select:focus {
+    outline: none;
+    border-color: #1abc9c;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+/* --- FOOTER DEL MODAL (BOTONES) --- */
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.modal-footer .btn {
+    flex: 1;
+    margin: 0;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 8px;
+}
+
+/* --- BOTÓN ÉXITO (Generar Excel) --- */
+.btn-success {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(40,167,69,0.3);
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(40,167,69,0.4);
+}
+
+/* --- BOTÓN SECUNDARIO (Cancelar) --- */
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(108,117,125,0.3);
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(108,117,125,0.4);
+}
+
+/* --- ESTILOS PARA LOS CONTADORES --- */
+.contador-box {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    padding: 35px 20px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    transition: all 0.4s ease;
+    border: 1px solid #e9ecef;
+    position: relative;
+    overflow: hidden;
+}
+
+.contador-box:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.contador-box:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: #1abc9c;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.contador-box:hover:before {
+    transform: scaleX(1);
+}
+
+.contador-box h5 {
+    color: #6c757d;
+    font-weight: 500;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.contador-box h1 {
+    font-size: 3.2rem;
+    font-weight: 800;
+    color: #212529;
+    margin: 0;
+    line-height: 1;
+    font-family: 'Segoe UI', sans-serif;
+}
+/* ===== ESTILOS PARA SELECTOR DINÁMICO DE ACCESO (Abierta/Cerrada) ===== */
+.selector-acceso-container {
+    grid-column: span 2;
+    margin: 20px 0;
+}
+
+.selector-acceso-label {
+    font-weight: 600;
+    font-size: 1.1em;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.selector-acceso-options {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.opcion-tarjeta {
+    flex: 1;
+    min-width: 200px;
+    padding: 16px;
+    border: 2px solid #6c757d;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.opcion-tarjeta-abierta {
+    border-color: #007bff;
+}
+
+.opcion-tarjeta-abierta .opcion-tarjeta-title {
+    color: #007bff;
+}
+
+.opcion-tarjeta-cerrada {
+    border-color: #6c757d;
+}
+
+.opcion-tarjeta-cerrada .opcion-tarjeta-title {
+    color: #6c757d;
+}
+
+.check-tipo-container {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #6c757d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.opcion-tarjeta-abierta .check-tipo-container {
+    border-color: #007bff;
+}
+
+.check-tipo {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.2s;
+}
+
+#check-abierta-regular,
+#check-abierta-campesena {
+    background: #007bff;
+}
+
+.opcion-tarjeta-title {
+    font-weight: 600;
+}
+
+.opcion-tarjeta-subtitle {
+    font-size: 0.9em;
+    color: #666;
+}
+
+/* ===== ESTILOS GENERALES DE FORMULARIO ===== */
+.input-busqueda-modal {
+    cursor: pointer;
+    background: #f9f9f9;
+}
+
+.input-readonly-visual {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+
+.alerta-perfil-incompleto {
+    color: #d9534f;
+    font-weight: 500;
+    padding: 8px;
+    background: #fdf2f2;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+.formato-archivo {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85em;
+    color: #666;
+}
+
+.mensaje-dias-programados {
+    color: #007bff;
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85em;
+}
+
+/* ===== DÍAS DE PROGRAMACIÓN - ESTILO LIMPIO Y COMPACTO ===== */
+.dias-checkbox-container {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #f9f9f9;
+    margin-top: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dia-label {
+    display: flex;
+    align-items: center;
+    font-size: 0.85em;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dia-checkbox {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #007bff;
+    border-radius: 3px;
+    margin-right: 4px;
+    cursor: pointer;
+    appearance: none;
+    background: white;
+    transition: all 0.2s ease;
+}
+
+.dia-checkbox:checked {
+    background: #007bff;
+    border-color: #007bff;
+}
+
+.dia-checkbox:checked::after {
+    content: "✓";
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    position: relative;
+    top: 1px;
+    left: 1px;
+}
+
+/* ===== ESTILOS PARA MODAL DE BÚSQUEDA ===== */
+.input-filtro-modal {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* ===== ESTILOS PARA MODAL DE CONFIGURACIÓN DE DÍA ===== */
+.modal-dia-contenido {
+    max-width: 600px;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.modal-dia-titulo {
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #007bff;
+    color: #333;
+    font-size: 1.3em;
+}
+
+.input-horario-dia {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 20px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.input-horario-dia:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.contador-horas-modal {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border: 1px solid #007bff;
+    border-radius: 8px;
+    font-size: 0.95em;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.contador-horas-linea {
+    margin-bottom: 6px;
+}
+
+.contador-horas-valor {
+    color: #007bff;
+    font-weight: 600;
+}
+
+.mensaje-duracion-modal {
+    display: block;
+    margin: 15px 0;
+    padding: 12px;
+    background: #fffaf0;
+    border: 1px solid #ffd54f;
+    border-radius: 8px;
+    color: #856404;
+    font-size: 0.95em;
+    font-weight: 500;
+}
+
+.advertencia-duracion-modal {
+    margin-top: 8px;
+    font-weight: 600;
+    display: none;
+}
+
+.navegacion-mes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 25px 0 15px 0;
+    padding: 8px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.btn-navegacion-mes {
+    background: #f0f0f0;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2em;
+    color: #555;
+    transition: background 0.2s;
+}
+
+.btn-navegacion-mes:hover {
+    background: #e0e0e0;
+}
+
+.nombre-mes {
+    font-weight: bold;
+    font-size: 1.15em;
+    color: #333;
+    padding: 0 20px;
+}
+
+.calendario-dia {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 25px;
+    padding: 10px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.modal-dia-botones {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.btn-modal-cancelar {
+    flex: 1;
+    padding: 12px;
+    background: #f8f9fa;
+    color: #666;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-modal-cancelar:hover {
+    background: #e9ecef;
+}
+
+.btn-modal-guardar {
+    flex: 1;
+    padding: 12px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-modal-guardar:hover {
+    background: #0069d9;
+}
+
+.oculto {
+    display: none !important;
+}
+
+
+/* BOTONES  DE LA PAGINA SOLICITUDES DE LOS ICONOS  */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-tooltip {
+    visibility: hidden;
+    width: 160px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px 12px;
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.custom-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+.tooltip-container:hover .custom-tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Asegurar que los botones con tooltips tengan el ancho completo */
+.tooltip-btn {
+    width: 100%;
+}
+
+/* Stylos tabla  solicitudes */
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0 2px;
+}
+
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-tooltip {
+    visibility: hidden;
+    width: 140px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -70px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 12px;
+}
+
+.custom-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+.tooltip-container:hover .custom-tooltip {
+    visibility: visible;
+    opacity: 1;
+}

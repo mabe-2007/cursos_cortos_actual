@@ -1,0 +1,106 @@
+<!-- solicitudes/tabla_resultados.html -->
+
+{% if fichas.count == 0 %}
+    <div class="alert alert-info text-center py-3">
+        <i class="bi bi-info-circle me-2"></i>
+        No se encontraron fichas.
+    </div>
+{% else %}
+    <table class="table table-hover table-bordered mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Nombre del Programa</th>
+                <th>Estado</th>
+                <th>Departamento</th>
+                <th>Municipio</th>
+                <th>Fecha de Inicio</th>
+                <th>Observación</th>
+                <th>Archivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ficha in fichas %}
+                <tr>
+                    <td><strong>{{ ficha.nombre_programa }}</strong></td>
+                    <td>
+                        <span class="
+                            {% if ficha.estado == 'pendiente' %}text-warning
+                            {% elif ficha.estado == 'aprobado' %}text-success
+                            {% elif ficha.estado == 'rechazado' %}text-danger
+                            {% elif ficha.estado == 'en_revision' %}text-info
+                            {% elif ficha.estado == 'finalizado' %}text-secondary
+                            {% endif %}
+                        ">
+                            {{ ficha.get_estado_display }}
+                        </span>
+                    </td>
+                    <td>{{ ficha.departamento.nombre }}</td>
+                    <td>{{ ficha.municipio.nombre }}</td>
+                    <td>{{ ficha.fecha_inicio|date:"d/m/Y" }}</td>
+
+                    <td>
+                        {% if ficha.estado == 'rechazado' %}
+                            {% if user.perfil == 'instructor' or user.is_superuser %}
+                                {% if ficha.estado_coordinador and ficha.estado_coordinador.observacion_rechazo %}
+                                    <div class="observacion-rechazo bg-light p-2 rounded">
+                                        <strong class="text-danger">[Rechazado]</strong><br>
+                                        {{ ficha.estado_coordinador.observacion_rechazo|truncatewords:15 }}
+                                        {% if ficha.estado_coordinador.observacion_rechazo|length > 150 %}
+                                            <a href="#" class="text-primary" data-bs-toggle="tooltip" title="{{ ficha.estado_coordinador.observacion_rechazo }}">[Ver más]</a>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <em class="text-muted">Sin observación registrada</em>
+                                {% endif %}
+                            {% else %}
+                                <em class="text-muted">Información restringida</em>
+                            {% endif %}
+                        {% else %}
+                            <em class="text-muted">—</em>
+                        {% endif %}
+                    </td>
+
+                   <!-- ✅ Celda de Archivos -->
+                    <td class="text-center">
+                        {% if ficha.estado == 'pendiente' %}
+                            <a href="{% url 'solicitudes:detalle_ficha' ficha.id %}"
+                            class="btn btn-sm btn-outline-primary"
+                            target="_blank"
+                            title="Ver ficha de caracterización">
+                                <i class="bi bi-file-earmark-text"></i> Ver
+                            </a>
+                        {% else %}
+                            <em class="text-muted">—</em>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="text-muted mt-2">
+        Total: {{ fichas.count }} fichas encontradas
+    </div>
+{% endif %}
+
+<!-- ✅ Inicializar tooltips de Bootstrap -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+
+<style>
+    .observacion-rechazo {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        font-size: 0.9em;
+        padding: 8px;
+        border-radius: 4px;
+    }
+    td.text-center {
+        vertical-align: middle;
+    }
+</style>

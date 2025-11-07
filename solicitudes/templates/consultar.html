@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Consultar Fichas de Caracterización{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow-sm rounded-3">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-search me-2 text-primary"></i>
+                Consultar Fichas de Caracterización
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <!-- Barra de búsqueda -->
+            <div class="d-flex align-items-center mb-3">
+                <input 
+                    type="text" 
+                    class="form-control form-control-sm w-75"
+                    name="q"
+                    placeholder="Buscar por código, nombre..." 
+                    value="{{ q }}"
+                    hx-get="{% url 'solicitudes:consultar_solicitudes' %}"
+                    hx-trigger="keyup changed delay:500ms"
+                    hx-target="#tabla-resultados"
+                    hx-include="[name='q']"
+                >
+                <button type="button" class="btn btn-success btn-sm ms-2" 
+                        onclick="document.querySelector('[name=q]').dispatchEvent(new Event('change', {bubbles: true}))">
+                    Buscar
+                </button>
+            </div>
+            <small class="text-muted">Escribe para filtrar en tiempo real o haz clic en "Buscar".</small>
+
+            <!-- Tabla de resultados -->
+            <div id="tabla-resultados">
+                {% include 'tabla_resultados.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
